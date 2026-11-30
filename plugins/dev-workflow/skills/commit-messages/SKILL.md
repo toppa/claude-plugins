@@ -99,6 +99,13 @@ section from "Format" to "Voice". A single read of the whole draft passes it, be
 writer reads past what the draft leaves out. When you present the message, name each failed
 rule and its fix, in one line each. Where the draft failed no rule, say so.
 
+**Each time the message or the code it describes changes, run the whole pass again on the
+whole message.** Also run the checks in "Check the draft before you commit" again. A
+`fixup!` commit changes the code and keeps the old message, so this rule applies to it too.
+A change can break a rule in a paragraph that you did not touch. A fix to the code can make
+an untouched paragraph false, and a rewritten sentence can change what a pronoun in the next
+sentence names. A read of the changed paragraphs alone misses both.
+
 **Each paragraph opens with the change it describes, and the reason follows.** A reason that
 comes first hides the change, and the reader skims past the one sentence that matters. A
 reader who stops after the first sentence of a paragraph still knows what the commit did.
@@ -141,7 +148,8 @@ to work out both.
 its own names to its concepts, and after a session in the code those names read as plain
 English. Rack::Attack calls the value that a throttle counts requests by a "key", so "a
 per-person key" names nothing to a reviewer who does not know Rack::Attack. Write "count
-requests per signed-in person".
+requests per signed-in person". A review report teaches words in the same way: after you fix
+its findings, the terms of the report read as plain English too.
 
 **A decision names the file it lives in.** "The noise filters come from the Storefront app"
 does not tell the reviewer of a seventeen-file commit where to look. Name the file that holds

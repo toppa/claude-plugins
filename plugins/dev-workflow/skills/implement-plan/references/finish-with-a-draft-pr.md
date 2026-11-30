@@ -58,8 +58,11 @@ file.
 - **One verdict for each finding.** A Wrong finding goes into the decision list with its
   reason. A Defect gets its fix. Fold a fix to a commit message with
   `git commit --fixup=reword:<sha>`, because a plain `fixup!` commit keeps the old message.
-  Where the code changes too, use `--fixup=amend:<sha>`. A Decision becomes an item of the
-  final question, with its options and, where you have one, a recommended option. Ignore the report's advice to a reviewer of another
+  Where the code changes too, use `--fixup=amend:<sha>`. No reviewer reads a commit whose
+  message or code changes after the cold review. So read the message of each such commit
+  back in full, as the commit-messages skill's "Read the body back as the reviewer" section
+  says. A Decision becomes an item of the final question, with its options and, where you
+  have one, a recommended option. Ignore the report's advice to a reviewer of another
   person's PR, such as a verdict to approve.
 - **One push for the review fixes and the held CI fixes.** That push is the first round of
   fixes. Wait for CI on its head, because that head is the one the user reviews. The fix loop
