@@ -150,6 +150,21 @@ This rubric ranks a task. Use the first row that matches.
 A security exposure that a real attacker can use counts as real harm, even with zero
 events. Staff count as real users in every row.
 
+**A task for an issue with one event needs proof that a real person hit the defect.** One
+event cannot tell a customer from a test session, a scanner, or a one-off. This rule does
+not apply to a security exposure that a real attacker can use, because that exposure
+counts as real harm with zero events. Read the request behind the event in the
+application's request log, through the event's request id. Report where the request came
+from, and what the person did next. For a background job, which carries no request, read
+the record that the job's arguments name, and report whether it belongs to a live
+customer. A user who also shows in staging events is a lead toward a test session, and a
+test session is not that proof. Count how often the code path runs and how often it
+fails. The count picks the row of the rubric, and it never stands in for the proof. Where
+no proof exists, the issue gets the class "Archive with a condition". Measured
+2026-12-01: for one event of a refused upgrade, the request log showed a referer from a
+pricing page and a customer who left without paying. The maintainer approved the task on
+that proof.
+
 **A defect below Low gets the class "Archive with a condition" from rule 2, and not a
 task.** The condition brings the issue back to the queue where the harm grows.
 
