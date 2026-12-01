@@ -37,7 +37,7 @@ The review reads whole files, so it needs a local clone. There is no diff-only f
 **Gather the PR first.** The checks below need its head.
 
 ```bash
-gh pr view <url> --json title,body,author,url,headRefName,headRefOid,isCrossRepository,additions,deletions,changedFiles,files,commits,comments,reviews
+gh pr view <url> --json title,body,author,url,headRefName,headRefOid,baseRefName,isCrossRepository,additions,deletions,changedFiles,files,commits,comments,reviews
 gh pr diff <url>
 gh api repos/<owner>/<repo>/pulls/<num>/comments --paginate
 ```
@@ -368,15 +368,29 @@ A finding that reports two sources in disagreement cites a `file:line` for each 
 Name what each side says, so the reader does not have to open either file to learn
 which one is wrong.
 
-GitHub accepts an inline comment on any line of a file the PR changes. A line outside
-a hunk needs the reader to expand the context arrows first, so prefer a line inside a
-hunk where one serves equally well. Do not rule out a line merely because no hunk
-covers it.
+An anchor sits on a line inside a hunk, because GitHub's review API refuses any other
+line with "Line could not be resolved". A hunk holds the added lines, the deleted
+lines, and the context lines around them. A deleted line has no number in
+`<review-dir>`, so cite it by its line number in the merge base, as in
+`spec/models/invoice_spec.rb:3446 (deleted)`. The API takes a deleted line on its
+`LEFT` side, and every other line on its `RIGHT` side.
 
-A file the PR does not touch at all accepts no inline comment. The decisive evidence
-often sits in such a file — the caller that makes a bad state reachable, the legacy
-method the new code has to agree with. Cite that location in the finding's text, and
-see [Report](#report) for choosing the anchor.
+Take the merge base from GitHub. A local base branch can lag behind GitHub's, and a
+merge base computed from it gives a number that the API puts on another deleted line,
+or refuses. The first command returns GitHub's merge base, and the second returns the
+line number:
+
+```bash
+gh api repos/<owner>/<repo>/compare/<baseRefName>...<headRefOid> --jq .merge_base_commit.sha
+git -C <review-dir> grep -n '<deleted text>' <merge-base> -- <path>
+```
+
+The merge base is an ancestor of the PR head, so `<review-dir>` already holds it.
+
+A line outside every hunk accepts no inline comment, and a file the PR does not touch
+has no hunk at all. The decisive evidence often sits in such a place — the caller that
+makes a bad state reachable, the legacy method the new code has to agree with. Cite that
+location in the finding's text, and see [Report](#report) for choosing the anchor.
 
 ## Report
 
@@ -397,7 +411,7 @@ Choose among candidates by counting. Write the finding's observation as one sent
 Where that sentence cites no line number besides the anchor, the anchor is right.
 Where the sentence has to cite a second location before the problem makes sense,
 prefer a candidate that needs none. Where no candidate passes, keep the nearest line
-in a changed file and cite the rest in the finding's text.
+inside a hunk and cite the rest in the finding's text.
 
 A finding in prose follows two more rules:
 
