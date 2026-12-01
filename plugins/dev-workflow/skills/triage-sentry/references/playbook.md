@@ -3,7 +3,7 @@
 An agent in a terminal cannot reproduce a browser error, so it proposes an action from
 the evidence.
 
-The goal is a `for_review` queue that tends to zero. Every issue leaves the queue with a
+The goal is a review queue that tends to zero. Every issue leaves the queue with a
 decision recorded on it.
 
 Apply rules 1 to 5 in that order, to reach one class and one archive mode. Rules 6 to

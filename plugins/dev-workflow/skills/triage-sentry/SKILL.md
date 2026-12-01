@@ -39,10 +39,12 @@ create a tracker issue, before the user confirms that action.
 2. **Reconcile the tracker with Sentry.** Follow the tracker file's section "Reconcile
    the tracker with Sentry". It uses the tracker map, and its fixes wait for item 8 like
    every other write.
-3. **Pull the queue, per project.** Take the union of `is:for_review`, `is:escalating`
-   and `is:regressed`, each with `environment:production`. **Always pass `period` and
+3. **Pull the queue, per project.** Take the union of `is:new`, `is:escalating` and
+   `is:regressed`, each with `environment:production`. **Always pass `period` and
    `limit`, because each default truncates the result in silence.** A reported count is
-   capped by `limit`, so it is never a total.
+   capped by `limit`, so it is never a total. `is:new` matches an unresolved issue in its
+   first 7 days. Sentry refuses `is:for_review` with a 400 error. Measured 2026-12-01:
+   the error listed the valid `is:` values, and `for_review` was not among them.
 4. **Run the recurrence search for each queued issue.** Search `error.type` plus
    `culprit`. **Pass no `is:` filter, because `search_issues` defaults to
    `is:unresolved` and an archived sibling then stays hidden.** Read
@@ -74,11 +76,10 @@ create a tracker issue, before the user confirms that action.
     `limit: 100`. Run them even where an argument replaced the pull of item 3. Drop each
     issue that they return, because it belongs to a queue and not to the backlog. Name
     each dropped issue that the pull of item 3 did not hold as the next run's queue.
-    **Sentry's issue search does not negate `is:for_review`, so a query cannot exclude the
-    review queue itself.** Measured 2026-10-26: `!is:for_review` and `-is:for_review` each
-    returned nothing for three projects, while the plain query returned the issues outside
-    the queue. The same day, `!is:resolved` returned archived issues, so the fault is in
-    `is:for_review` and not in every `is:` filter.
+    **Drop the queue issues from the result yourself, because no run has seen a negated
+    filter exclude a queued issue.** Measured 2026-12-01: `!is:new !is:escalating
+    !is:regressed` returned archived issues, so the query parses, but the queue held no
+    issue when the query ran.
     **Ask at the end of the run, because a prompt at the start blocks the rotation.**
 11. **Offer the application-note edits this run earned, and the retirements the proof
     rules found.** See "The notes are living documents" below.
@@ -136,12 +137,13 @@ After `write-issue` creates the issue:
 - **Name the tracker issue in the `reason` of the `update_issue` call from run item 9.**
   Where the link failed, put the URL of the tracker issue in the `reason` instead.
 - **Archive the issue at `untilEscalating` in the same call**, under rule 3 of the
-  playbook. **Sentry clears `is:for_review` on a status change, and no tool marks an
-  issue reviewed, so an unresolved task returns to the queue on each later run for 7
-  days.** After 7 days, Sentry clears the flag by itself, and the activity feed shows
-  `auto_set_ongoing`. So an issue that no run decides leaves the queue with no decision,
-  and only the backlog report of run item 10 finds it. Measured 2026-10-29: an issue
-  left the queue that way on its eighth day, and it still fired 20 days later.
+  playbook. **An archive removes the issue from `is:new`, and no tool marks an issue
+  reviewed, so an unresolved task returns to the queue on each later run for 7 days.**
+  After 7 days, Sentry changes the substatus from `new` to `ongoing` by itself, and the
+  activity feed shows `auto_set_ongoing`. So an issue that no run decides leaves the
+  queue with no decision, and only the backlog report of run item 10 finds it. Measured
+  2026-10-29: an issue left the queue that way on its eighth day, and it still fired 20
+  days later. Measured 2026-12-01: three issues left `is:new` when a run archived them.
 
 ### The tracker map
 
