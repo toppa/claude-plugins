@@ -181,6 +181,21 @@ unlink came first, and the Sentry attachment stayed on the Linear issue. Measure
 issues in Triage and Backlog. Which difference triggers the cancel, the status, the archive
 mode or the unlink, is not known.
 
+### A link reopens a closed issue
+
+**A regression of a linked Sentry issue moves a Done Linear issue back to Triage**, where
+the integration's setting to reopen on a regression is on. Measured 2026-12-01: a Done
+issue moved to Triage one second after Sentry marked its linked issue as a regression. No
+run has measured whether an escalation out of an `untilEscalating` archive does the same.
+A reopen can restart the issue's SLA, so the reopen belongs to the user, under rule 4 of
+"The tracker map" in `SKILL.md`.
+
+Link a Sentry issue to a closed Linear issue only where the Linear issue's tracker map row
+names that Sentry issue, as the first Done row of the table under "Reconcile the tracker
+with Sentry" does. There a regression means that the fix failed, and the reopen is the
+signal the link exists for. A match on the error class and the culprit alone allows no
+link, because rule 4 of "The tracker map" in `SKILL.md` covers that case.
+
 ## Reconcile the tracker with Sentry
 
 The integration syncs a Linear Done to a Sentry resolved, and no other Linear status. So
