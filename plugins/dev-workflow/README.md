@@ -45,8 +45,8 @@ You can use them in any typical software development workflow, in any programmin
   stored, and records the location (so you can decide whether to put them under version
   control).
 - It asks you to pick the approval mode when you approve the plan: `each step`, `before push`, or
-  `draft PR` (see `implement-plan` below). With `draft PR`, the implementation starts as
-  soon as you approve.
+  `draft PR` (see `implement-plan` below). In every mode, it stops after you approve, so
+  you can clear or compact the context before the implementation starts.
 - To make the run stop for you in a step, the plan puts a label under the step:
   `**Review stop:** <what you look at>`, or `**Blocking stop:** <what you decide>`. A stop
   with no label counts as a blocking stop, so a stop that the plan forgets to label is never
