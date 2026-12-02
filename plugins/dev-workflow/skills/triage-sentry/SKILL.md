@@ -177,7 +177,13 @@ Then match each queued issue against the map:
 3. **A title match is a reason to read the issue, and never a reason to close one.**
 4. **A closed tracker issue whose error still fires is a finding, and not a duplicate.**
    Give the closure date beside the date of the latest event. Recommend that the user
-   reopens that issue.
+   reopens that issue. Where another person owns it, offer a comment for that owner
+   instead. **Leave the Sentry issue unlinked while the closed issue stays closed.** A
+   link can reopen the closed issue with no decision from anybody. Archive the Sentry
+   issue under rule 3 of the playbook, with a `reason` that names the closed issue.
+   Where the user reopens the issue in this run, link the Sentry issue to it, as the
+   tracker file says. Where the Sentry issue already links the closed issue, keep that
+   link. The tracker file says when a link reopens an issue.
 
 A tracker search for the short id is a weaker check, and it settles nothing on its own.
 It found 2 of 3 known answers, so read a blank result as unproven.
