@@ -236,7 +236,7 @@ it returns, when it runs, what it touches, what it costs — is not a nit. Read 
 off the finding's own sentence. "This method name is misleading" is a nit. "This method
 name is misleading, so a caller passes the wrong argument" is not.
 
-A nit goes to 🟡, and it skips the six points below.
+A nit goes to 🟡, and it skips the seven points below.
 
 Build the strongest case that the code is **correct**:
 
@@ -246,6 +246,18 @@ Build the strongest case that the code is **correct**:
 4. Check the base class, concern, or framework default.
 5. Check `git log` for why the code is the way it is.
 6. Trace the failing state's lifecycle — a job, an observer, or another app may clear the state before the code runs.
+7. For a **deploy safety** finding, read the PR description, the issues that the PR links,
+   and the issues that those issues link to. `gh pr view <url> --json closingIssuesReferences`
+   returns a GitHub issue that the PR links outside its description. Read each blocking
+   relation too, because a tracker leaves it out of an issue's default read. Linear's
+   `get_issue` returns it only with `includeRelations: true`. GitHub returns it at
+   `gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by`. A deploy order written
+   there that avoids the failing scenario dissolves the concern, because the author already
+   plans around it. The 🟢 item names where the order is written. Where auto-merge is on,
+   the concern stays, because GitHub then merges the PR as soon as its last requirement
+   passes, and nobody reads the order at that moment.
+   `gh pr view <url> --json autoMergeRequest` returns a value other than `null` when
+   auto-merge is on.
 
 Then name the failing scenario: `<how the state arises> → <wrong outcome>`. "This looks unsafe" is not a scenario; "an account with two active subscriptions is returned twice, so the renewal job charges it twice" is.
 
@@ -263,9 +275,9 @@ Chase it, or drop it.
 Prose is text that a developer, a reviewer, or an agent reads and then acts on, wherever
 it lives. Examples are a skill, a `CLAUDE.md`, a README, a guide, and the PR body that a
 workflow writes from a string in its YAML. A claim in prose has no guard, no caller, and no
-lifecycle, so the six points cannot dissolve the claim. A claim that disagrees with the
+lifecycle, so the seven points cannot dissolve the claim. A claim that disagrees with the
 code always holds up, and the table above then sends every such finding to 🔴. So a
-finding in prose takes this procedure instead of the six points and the table above.
+finding in prose takes this procedure instead of the seven points and the table above.
 
 1. Check the claim against the code, and cite the `file:line` that settles it.
 2. Name what a reader does when they follow the text: the code they write, or the
@@ -306,7 +318,7 @@ one of three values:
 Where the comment is inline, its line is the finding's anchor, because a reply belongs
 in that thread.
 
-**Done when:** every finding in code went through the six points, every finding
+**Done when:** every finding in code went through the seven points, every finding
 in prose went through the procedure above, every 🔴 names a concrete failing
 scenario, and the concerns you raised and dropped appear under 🟢, up to the cap the
 [Report](#report) sets. Every finding was compared with every comment from Step 1, and
@@ -355,7 +367,7 @@ A closed list. Every finding takes one of these as its prefix:
 - **test coverage** — new and changed code carries appropriate tests
 - **security** — authorisation, injection, secrets, and multi-tenant scoping (an unscoped query is a cross-tenant read)
 - **performance** — N+1s, unindexed queries, work that belongs in a background job
-- **deploy safety** — migrations, backfills, live sessions, feature flags, rollback
+- **deploy safety** — migrations, backfills, live sessions, feature flags, rollback, and the order in which this change ships relative to another change
 - **dependencies** — version bumps and the behavioural changes in their changelogs
 
 ## Citations
