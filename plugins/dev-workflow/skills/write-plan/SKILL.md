@@ -219,20 +219,19 @@ in one line, and put each decision as a question. List each dropped finding in o
 with the reason, so the user can overrule the verdict. Ask for the approval mode:
 `each step`, `before push`, or `draft PR`. Where the plan has a blocking stop, name each one
 beside that question: "This plan has a blocking stop at step N, so a `draft PR` run stops
-there." The user can then pick `before push`. Where the user picks `before push`, edit the
-Approval mode line. Then stop and wait, even after they approve it. Implementation starts on
-its own instruction, under the implement-plan skill.
+there." The user can then pick `before push`. Where the user picks `before push` or
+`draft PR`, edit the Approval mode line.
 
-**`draft PR` starts the implementation at once, with no stop after the approval.** The
-user chose to leave the run alone.
+Then stop and wait in the mode the user picks, even after they approve. The work to write
+the plan fills much of the context, so the user clears or compacts it before the
+implementation starts. Implementation starts on its own instruction, under the implement-plan skill. An approval
+with "clear context" is that instruction: Claude Code then starts a new context with
+"Implement the following plan".
 
-- Where the user picks `draft PR`, edit the line.
-- Where the plan already says `draft PR`, because the implement-issue skill wrote it, ask
-  for no approval. Put each fix and each dropped finding in the run's decision list.
+**A plan that the implement-issue skill writes in its `draft PR` mode runs on at once.** The
+user chose to leave that run alone.
+
+- Ask for no approval. Put each fix and each dropped finding in the run's decision list.
 - Where the review leaves a Decision in that plan, ask about it, and ask nothing else. Start
   the implementation when the user answers.
 - "The first question" still stops, because only the user can name the plan directory.
-
-An approval with "clear context" is the other exception. Claude Code then starts a new
-context with "Implement the following plan", and that message is the instruction to
-implement.
