@@ -24,22 +24,34 @@ metadata:
 
 ### 1. Detect scope
 
-Keep this in one shell call. **Shell state does not persist between calls**, so a `BASE` assigned in
-one call is empty in the next — and an empty `BASE` makes the range `...HEAD`, which git resolves as
-`HEAD...HEAD`, an empty diff, with exit status 0.
+**Review the files that the brief or the user names, where they name any, and skip the detection
+below.** The caller knows which change it wants reviewed, and git does not.
+
+Where nobody names files, detect them. Keep this in one shell call. **Shell state does not
+persist between calls**, so a `BASE` assigned in one call is empty in the next — and an empty
+`BASE` makes the range `...HEAD`, which git resolves as `HEAD...HEAD`, an empty diff, with exit
+status 0.
 
 ```bash
 BASE=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | cut -d/ -f2)
 BASE=${BASE:-$(git rev-parse --verify --quiet main >/dev/null && echo main || echo master)}
-git diff --name-only --diff-filter=ACMR "$BASE...HEAD" | grep '\.rb$'
+{
+  git diff --name-only --diff-filter=ACMR "$BASE...HEAD"
+  git diff --name-only --diff-filter=ACMR HEAD
+  git ls-files --others --exclude-standard --full-name :/
+} | grep '\.rb$' | sort -u
 ```
 
 `git symbolic-ref` reads local refs and needs no network. `refs/remotes/origin/HEAD` is often unset
 even in a healthy clone, which is what the fallback is for; do not run `git remote set-head` to fix
 it, because that writes to someone else's repository.
 
-If the command prints nothing, you are not on a feature branch with Ruby changes. Review the files
-the user names instead.
+The second and third commands add the change that is not committed yet: the staged and unstaged
+edits, and each new file that git does not track. A review often runs before the commit, and
+`$BASE...HEAD` lists committed changes only, so without the other two the review misses that change.
+
+Where the command prints nothing, neither the branch nor the working tree holds a Ruby change. Ask
+which files to review.
 
 ### 2. Run analysis tools, if the project has them
 
@@ -53,7 +65,7 @@ Where `rubycritic` is in the bundle, pass it the changed files explicitly and **
 non-empty first**, because a run with no file arguments analyzes the whole application and still exits 0.
 For coverage, read `spec/spec_helper.rb` for the gate the project wired up, because **SimpleCov reads no
 `COVERAGE` variable of its own**. Both invocations, and the shell trap that empties the diff range, are in
-[references/tool-runs.md](references/tool-runs.md) (~34 lines).
+[references/tool-runs.md](references/tool-runs.md) (~39 lines).
 
 **When a tool is missing, say so once and review without it.** Steps 3 and 4 need no gems and carry
 most of the value.

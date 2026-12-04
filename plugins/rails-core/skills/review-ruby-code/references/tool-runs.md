@@ -7,12 +7,17 @@ and the mechanism behind them. Verified against rubycritic 5.0.0 and simplecov 1
 ## rubycritic, scoped to the changed files
 
 Given zero file arguments RubyCritic falls back to its default paths and analyzes the whole application,
-exiting 0 with a score — so the run looks fine and is scoped to the wrong thing. Guard on a non-empty list:
+exiting 0 with a score — so the run looks fine and is scoped to the wrong thing. Where the brief or the user names
+files, set `FILES` to them. Otherwise detect them as step 1 does, and guard on a non-empty list:
 
 ```bash
 BASE=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | cut -d/ -f2)
 BASE=${BASE:-$(git rev-parse --verify --quiet main >/dev/null && echo main || echo master)}
-FILES=$(git diff --name-only --diff-filter=ACMR "$BASE...HEAD" | grep '\.rb$')
+FILES=$({
+  git diff --name-only --diff-filter=ACMR "$BASE...HEAD"
+  git diff --name-only --diff-filter=ACMR HEAD
+  git ls-files --others --exclude-standard --full-name :/
+} | grep '\.rb$' | sort -u)
 [ -n "$FILES" ] && bundle exec rubycritic --format json --no-browser $FILES
 ```
 

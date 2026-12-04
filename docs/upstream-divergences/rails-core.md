@@ -289,6 +289,11 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL
   example labelled a violation as compliant.
 - **Changed: `ActiveRecord::Migration[7.0]` to `[8.1]`, and `:unprocessable_entity` to
   `:unprocessable_content`.**
+- **Changed: step 1 reviews the files that the brief names first, and its detection adds the
+  change that is not committed yet.** Upstream lists `base-branch...HEAD` only, which holds
+  committed changes. A review that runs before the commit then reviews the earlier commits and
+  misses the change it was asked for. Do not bring back the committed-only detection on a
+  re-sync.
 
 ### `references/security-checklist.md`
 
