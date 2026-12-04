@@ -4,6 +4,14 @@ Each entry names one version of `adopt-standing-documents.md`. It says what chan
 a project that adopted an earlier version does about it. The newest entry comes first. A
 version below 1.0 is alpha.
 
+## 0.2.1
+
+**What changed:** The row of `GLOSSARY.md` in the table of homes names the bar of 0.2.0. It now
+says that the glossary answers what a word means, and which word earns an entry.
+
+**Action:** Change the glossary's row in the map's table in the same way. Example: "What a word
+means in this project, and which word earns an entry."
+
 ## 0.2.0
 
 **What changed:** "The homes" gives `GLOSSARY.md` a bar. A word enters the glossary only where

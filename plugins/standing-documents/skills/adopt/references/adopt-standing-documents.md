@@ -1,6 +1,6 @@
 # Adopt the standing-documents pattern
 
-Version 0.2.0 (alpha). The latest version and its changelog are at
+Version 0.2.1 (alpha). The latest version and its changelog are at
 `https://github.com/toppa/claude-plugins/tree/main/plugins/standing-documents/skills/adopt/references`.
 
 ## The problem, and what the pattern gives you
@@ -42,7 +42,7 @@ one.
 |---|---|
 | `README.md` | What this project is, and how to run it on your machine. |
 | `CLAUDE.md` | Where each other home is, what each one answers, and the practices that every task needs. |
-| `GLOSSARY.md` | What a word means in this project. |
+| `GLOSSARY.md` | What a word means in this project, and which word earns an entry. |
 | The automated tests | What must hold, where an automated test can hold it. |
 | `UNTESTABLE-RULES.md` | What must hold in the product, where no automated test can hold it. |
 | `UNTESTABLE-CONVENTIONS.md` | How we write the code and the documents, where no automated test can hold it. |
