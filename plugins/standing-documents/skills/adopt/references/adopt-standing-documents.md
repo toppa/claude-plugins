@@ -1,6 +1,6 @@
 # Adopt the standing-documents pattern
 
-Version 0.1.0 (alpha). The latest version and its changelog are at
+Version 0.2.0 (alpha). The latest version and its changelog are at
 `https://github.com/toppa/claude-plugins/tree/main/plugins/standing-documents/skills/adopt/references`.
 
 ## The problem, and what the pattern gives you
@@ -64,6 +64,10 @@ no automated test can hold it."
 **`GLOSSARY.md` defines each word that the project uses in a special sense.** The other homes
 use a defined word, and they do not define it again. Example: "**Backorder**: an order line for
 a book that is out of stock. It ships when the stock arrives."
+
+**A word enters `GLOSSARY.md` only where the writer can name a real mistake that a reader makes
+without its entry.** A word that the project uses in its common sense stays out. The glossary's
+opening states this bar, because the agent that adds an entry reads the glossary first.
 
 If your tools load the glossary from another file, such as `CONTEXT.md`, read that name wherever
 this guide says `GLOSSARY.md`.
