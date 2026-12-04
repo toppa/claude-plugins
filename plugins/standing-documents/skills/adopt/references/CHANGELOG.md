@@ -4,6 +4,17 @@ Each entry names one version of `adopt-standing-documents.md`. It says what chan
 a project that adopted an earlier version does about it. The newest entry comes first. A
 version below 1.0 is alpha.
 
+## 0.2.0
+
+**What changed:** "The homes" gives `GLOSSARY.md` a bar. A word enters the glossary only where
+the writer can name a real mistake that a reader makes without its entry. A word that the
+project uses in its common sense stays out. The glossary's opening states the bar.
+
+**Action:** Add the bar to the opening of the glossary. Example: "A word enters this file only
+where the writer can name a real mistake that a reader makes without its entry. A word that this
+project uses in its common sense gets no entry." Where a later change edits an entry that fails
+the bar, the change deletes the entry.
+
 ## 0.1.0
 
 **What changed:** This is the first numbered version. The guide now has a version line under
