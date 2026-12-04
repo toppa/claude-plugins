@@ -4,6 +4,19 @@ Each entry names one version of `adopt-standing-documents.md`. It says what chan
 a project that adopted an earlier version does about it. The newest entry comes first. A
 version below 1.0 is alpha.
 
+## 0.2.2
+
+**What changed:** The priority note that sends each definition to `GLOSSARY.md` names its
+exception. The map defines each word of the standing-documents guide that it uses, such as home
+and drift, because the agent reads the map before any other home. The section on `GLOSSARY.md`
+in "The homes" points at the exception. Before, a reviewer that read the note literally reported
+each of these definitions in the map as content in the wrong home.
+
+**Action:** Add the exception to the note in the map. Example: "The words of the
+standing-documents guide, such as home and drift, are the exception. The map defines each one
+that it uses." Where the glossary holds a word of the guide that the map uses, move its
+definition to the map, and delete the glossary entry.
+
 ## 0.2.1
 
 **What changed:** The row of `GLOSSARY.md` in the table of homes names the bar of 0.2.0. It now

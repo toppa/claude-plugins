@@ -84,7 +84,8 @@ gives the project three things:
   content accordingly. Where two homes both seem to fit, priority notes in the map settle the
   case. The guide gives a starting set, and each project adds its own. For example, where an
   automated test can enforce a rule, the test enforces it, and no file repeats it. A word is
-  defined only in `GLOSSARY.md`.
+  defined only in `GLOSSARY.md`, except a word of the standing-documents guide, such as home and
+  drift, which the map defines.
 - **The checks for drift.** Drift is a gap between the documents and the project, such as a
   citation that points at nothing. The guide names four kinds of drift. Each project chooses how
   and when it checks for each kind, and the checks run before a change merges. The guide's

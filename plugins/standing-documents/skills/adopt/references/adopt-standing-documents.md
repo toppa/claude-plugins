@@ -1,6 +1,6 @@
 # Adopt the standing-documents pattern
 
-Version 0.2.1 (alpha). The latest version and its changelog are at
+Version 0.2.2 (alpha). The latest version and its changelog are at
 `https://github.com/toppa/claude-plugins/tree/main/plugins/standing-documents/skills/adopt/references`.
 
 ## The problem, and what the pattern gives you
@@ -62,8 +62,9 @@ holds. Example, a row of its table: "`UNTESTABLE-RULES.md`: what must hold in th
 no automated test can hold it."
 
 **`GLOSSARY.md` defines each word that the project uses in a special sense.** The other homes
-use a defined word, and they do not define it again. Example: "**Backorder**: an order line for
-a book that is out of stock. It ships when the stock arrives."
+use a defined word, and they do not define it again. The words of the standing-documents guide
+are the exception, as the priority notes in "The map" say. Example: "**Backorder**: an order line
+for a book that is out of stock. It ships when the stock arrives."
 
 **A word enters `GLOSSARY.md` only where the writer can name a real mistake that a reader makes
 without its entry.** A word that the project uses in its common sense stays out. The glossary's
@@ -187,6 +188,8 @@ and add the project's own:
   Where the decision passes the ADR bar in "The homes", an ADR also holds why it won, and the
   rule cites the ADR.
 - A word is defined in `GLOSSARY.md` only. A rule that uses the word does not define it again.
+  The words of the standing-documents guide, such as home and drift, are the exception. The map
+  defines each one that it uses, because the agent reads the map before any other home.
 - Content that fits no home is deleted. Git keeps it.
 
 The agent sorts content in the unit that fits: a sentence, a paragraph, or a section. One
