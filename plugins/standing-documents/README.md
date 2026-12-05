@@ -9,7 +9,7 @@
   Systematic rules determine where everything goes.
 - **For setup in an existing project, the agent does most of the work.** A person on the
   project approves the list of moves, and then checks the result.
-- **The system self-maintains.** It can use CI to monitor changes and flag gaps or errors.
+- **The system self-maintains.** It can use CI to monitor changes and flag errors.
 
 ## Overview
 
@@ -47,7 +47,7 @@ these problems:
 - **Terminology:** inconsistent use of terminology is common in software projects, with one
   concept often referred to more than one way, or different concepts muddled together with
   similar terms. This is confusing for people and for AI agents. The standing documents
-  clearly define every term in a glossary.
+  clearly define, in a glossary, each term that a reader would otherwise get wrong.
 - **Decision records:** ADRs ([Architecture Decision Records](https://adr.github.io/))
   provide humans and AI agents with something the code cannot: the reasons why a specific
   solution or design was adopted. This prevents re-arguing the decisions and can reveal important
