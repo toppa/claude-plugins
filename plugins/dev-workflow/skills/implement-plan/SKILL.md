@@ -129,12 +129,16 @@ code to commit.
    text a review wrote, or a change of a few lines of prose. A new agent of the kind that
    wrote the file makes a larger fix, with a brief, because the main session's context must
    stay small for the rest of the run. Do not send a fix back to the agent that wrote the
-   file, because its context is large by the time the fix comes.
+   file, because its context is large by the time the fix comes. A step that ran in the main
+   session at the user's request is the exception, and the main session makes its fixes.
 
-   Run the checks again after each fix. Then send the change to the review. A step that ran in
-   the main session at the user's request is the exception, and the main session makes its
-   fixes. Where the problem remains after two rounds of fixes, make a blocking stop, and ask
-   the user. **Two is a house heuristic with no external source.**
+   Run the checks again after each fix. Do not send the fixes to a second review by default,
+   because a second review reads the whole change again. The first review already named each
+   problem and its fix. Read the diff of the fixes against the findings you acted on instead.
+   Send the fixes to a new agent of the reviewer's kind only where a fix is large. A new or
+   rewritten method is a large fix. Also send them where a fix changes behavior that the first
+   review did not see. Where a problem remains after two rounds of fixes, make a blocking stop,
+   and ask the user. **Two is a house heuristic with no external source.**
 3. **Update the plan document.** Mark the step ✅. Where the implementation departed from
    the plan, edit the step to match what you built. Edit every later step the departure
    changes. The plan holds no historical record.
