@@ -1,6 +1,6 @@
 # Adopt the standing-documents pattern
 
-Version 0.3.1 (alpha). The latest version and its changelog are at
+Version 0.4.0 (alpha). The latest version and its changelog are at
 `https://github.com/toppa/claude-plugins/tree/main/plugins/standing-documents/skills/adopt/references`.
 
 ## The problem, and what the pattern gives you
@@ -53,30 +53,34 @@ one.
 The examples below come from an imagined online bookshop.
 
 **`README.md` is for a person who arrives at the project.** It says what the project is, how to
-install it, and how to run it. Example: "Run `bin/setup` once. Then run `bin/dev`, and open
-`http://localhost:3000`."
+install it, and how to run it, where a capable reader cannot get that from the code. Example:
+"Copy the catalogue down from production with `bin/seed_catalogue`. A fresh import builds a
+catalogue of your own, with other prices."
 
 **`CLAUDE.md` is the map.** The agent loads it before it knows the task, so it holds what every
 task needs first: where everything else is, and the working rules. "The map" below says what it
 holds. Example, a row of its table: "`UNTESTABLE-RULES.md`: what must hold in the product, where
 no automated test can hold it."
 
-**`GLOSSARY.md` defines each word that the project uses in a special sense.** The other homes
-use a defined word, and they do not define it again. The words of the standing-documents guide
-are the exception, as the priority notes in "The map" say. Example: "**Backorder**: an order line
-for a book that is out of stock. It ships when the stock arrives."
+**`GLOSSARY.md` defines a word that the project uses in a special sense, where the word passes
+the bar below.** An entry says what a thing is, and it states no rule about the thing, because a
+test or a rule file holds that rule. The other homes use a defined word, and they do not define
+it again. The words of the standing-documents guide are the exception, as the priority notes in
+"The map" say. Example: "**Backorder**: an order line for a book that is out of stock when the
+customer orders it."
 
-**A word enters `GLOSSARY.md` only where the writer can name a consequence that its entry prevents:
-a reader's mistake, and what that mistake breaks.** "Rules" says more about a consequence. A word
-that the project uses in its common sense stays out. The glossary's opening states this bar, because
-the agent that adds an entry reads the glossary first.
+**A word enters `GLOSSARY.md` only where the writer can name a wrong action that a capable reader,
+without its entry, would plausibly take, and what that action breaks.** "Rules" says more about
+this bar. A word that the project uses in its common sense stays out. The glossary's opening states
+this bar, because the agent that adds an entry reads the glossary first.
 
 **A rejected word passes the same bar.** A glossary can list, under an entry, the words that the
 project does not use for that concept. A word goes on that list only where the writer can name a
-consequence when the project uses that word: a reader's mistake, and what that mistake breaks. Each
-rejected word costs more than its line, because each use of it in the project then becomes work to
-find and to fix. Example, under **Backorder**: "_Avoid_: delayed order. Reason: a support agent
-reads it as a late shipment, and promises a ship date that the shop does not have."
+wrong action that a capable reader would plausibly take when the project uses that word, and what
+that action breaks. Each rejected word costs more than its line, because each use of it in the
+project then becomes work to find and to fix. Example, under **Backorder**: "_Avoid_: delayed
+order. Reason: a support agent reads it as a late shipment, and promises a ship date that the shop
+does not have."
 
 If your tools load the glossary from another file, such as `CONTEXT.md`, read that name wherever
 this guide says `GLOSSARY.md`.
@@ -91,8 +95,9 @@ supplier's API. Reason: the API is slow and rate-limited, so the page times out 
 
 **`UNTESTABLE-CONVENTIONS.md` holds each rule about how we write the code and the documents,
 where no automated test can hold it.** Where such a rule is dropped, the product still works,
-but the code is harder to read or to change. Example: "C-002: Keep methods short. Reason: a long
-method hides its steps, so the next reader changes one step and breaks another."
+but the code is harder to read or to change. Example: "C-002: Use realistic values in test data,
+such as a real ISBN. Reason: a capable reader writes a placeholder such as `"123"`, and the test
+then no longer shows the next reader what input the code takes."
 
 **What happens when a rule is dropped sorts the rule into one of the two files.** It does not
 decide whether the rule enters a file at all. "Rules" gives that bar, and the opening of each
@@ -173,9 +178,15 @@ Where a test can fail on the wrong change, write the test instead. Example:
 # because two checkouts then deadlock under load.
 ```
 
+**A personal instructions file binds only its owner, so it is never a home.** Content that a
+project requires of every contributor lives in the project, even where a personal file holds the
+same content. Where a project document and a personal file disagree, the project document governs
+in that project. The project's map states this order, because the map is the one file that every
+contributor's agent loads. Where the project's documents are silent, the personal file applies.
+
 ## The map
 
-`CLAUDE.md` holds five things:
+`CLAUDE.md` holds six things:
 
 1. A description of the project, in a few sentences.
 2. The table of homes. It has a row for each of the nine homes in "The homes", and a row for each
@@ -183,19 +194,30 @@ Where a test can fail on the wrong change, write the test instead. Example:
    empty home says that the home is empty.
 3. The priority notes.
 4. The working rules.
-5. The version line. It names the version of this guide that the project follows, with the URL
+5. The line of order for personal instructions, as "The homes" says. Example: "Where this
+   project's documents and your personal instructions disagree, this project's documents govern."
+6. The version line. It names the version of this guide that the project follows, with the URL
    under this guide's title. Example: "This project follows the standing-documents guide
    <version>, at <URL>."
 
-Keep the map short, because the agent loads it whole for every task.
+**A sentence stays in the map only where a task needs it before the agent knows which other file
+to read.** A procedure that runs at one point in the work lives with what runs it, such as a
+reviewer agent's definition or a skill. The map names that procedure in one line, and says when it
+runs. Example: "Before a pull request merges, run the drift reviewer agent on its diff." The kinds
+of drift that the reviewer looks for live in the agent's definition, and not in the map. The
+version line stays even so, because an upgrade starts from it.
+
+**The map's target is about 1,000 words.** The target is a house heuristic, with no external
+source. Its job is to make growth something a person sees and decides on. It is never a reason to
+compress a sentence so that a reader understands it less well. The target is fixed, because the
+cost comes from the reader, who loads the map whole for every task, and not from the size of the
+project. No other standing document has a target.
 
 **The priority notes settle the cases where two homes both seem to fit.** Start from these notes,
 and add the project's own:
 
 - Where a test can hold a rule, the test holds it, and no file repeats it. Until a test holds it,
   the rule enters its rule file, and its entry says that a test can hold it.
-- A rule about the product goes to `UNTESTABLE-RULES.md`. A rule about how we write the code goes
-  to `UNTESTABLE-CONVENTIONS.md`.
 - A decision that every later change must keep needs a rule or a test, and not only an ADR.
   Where the decision passes the ADR bar in "The homes", an ADR also holds why it won, and the
   rule cites the ADR.
@@ -227,7 +249,7 @@ The documentation duties must cover these points:
   tracked work, and into its standing home.
 - Check for drift before the change merges, by the means that the project chose under "Drift".
 - Fix each drift finding in the change, or decline it. A finding becomes new tracked work only
-  where it passes the bar in "Rules".
+  where the writer names what it breaks if nobody acts on it.
 
 Example, one documentation duty in one project's words: "Before you change checkout, read
 `UNTESTABLE-RULES.md` and each ADR that the index lists under payments."
@@ -237,19 +259,29 @@ Example, one documentation duty in one project's words: "Before you change check
 **A rule says what every later change must keep.** Put it into an automated test where a test
 can hold it.
 
-**Otherwise, a rule enters a rule file only where the writer can name the consequence that it
-prevents.** A consequence is a wrong action and what that action breaks, such as a bug, a wrong
-decision, or lost work. The entry gives its reason in one sentence, and the reason names the
-consequence, so a reviewer can test the bar. A rule such as "Keep methods short" can enter,
-because its reason names a change that breaks the code. A rule such as "Write good code" names
-no consequence, so it stays out.
+**Otherwise, a rule enters a rule file only where the writer can name its consequence.** A
+consequence is a wrong action that a capable reader, without the rule, would plausibly take, and
+what that action breaks. What the action breaks can be a bug, a wrong decision, or lost work. A
+capable reader knows the map, and knows the file that the wrong action edits or runs, with its
+comments and what it prints where it fails. So a rule that a comment in that file already states
+fails the bar. Plain craft that a capable reader already has fails this bar, even where it is
+good craft. So "Keep methods short" stays out, because a capable reader already keeps methods
+short. A practice that holds in all of a team's projects can pass, where a capable reader would
+plausibly break it.
 
-**Where a change edits an entry, and nobody can name its consequence, the change deletes the
-entry.** This holds for a rule, a glossary entry, and a rejected word. Where the consequence
-exists but the entry's reason does not name it, the change adds it to the reason. A rule whose
-reason leaves out its consequence still prevents that consequence, so a deletion loses a valid
-rule. The opening of each file states this duty beside the bar, because a later task reads the
-opening and not the guide.
+**A kept rule holds three things: the rule, the wrong action that a capable reader would take
+without it, and what that action breaks.** Cut each other sentence, unless a capable reader who
+has those three things would still go wrong without it. Example: a rule drops the story of the bug
+that led to it, and the list of the tests that hold part of it. The reason names the consequence,
+so a reviewer can test the bar. The opening of each rule file states this shape, because the
+writer of a new entry reads the opening and not the guide.
+
+**Where a change edits an entry, and nobody can name a plausible wrong action and what it breaks,
+the change deletes the entry.** This holds for a rule, a glossary entry, and a rejected word.
+Where the consequence exists but the entry's reason does not name it, the change adds it to the
+reason. A rule whose reason leaves out its consequence still prevents that consequence, so a
+deletion loses a valid rule. The opening of each file states this duty beside the bar, because a
+later task reads the opening and not the guide.
 
 **A finding from a review is not a consequence on its own.** A reviewer can flag a word or a
 form that breaks nothing. A rule that answers such a finding lets each check produce the
@@ -259,7 +291,9 @@ rule about names in test helpers enters.
 
 **Where a test can later hold a rule, write the test, and delete the entry.** The rule then has
 one home, and it is the home that fails on the wrong change. Until a test holds it, a rule that a
-test can hold enters its rule file, and its entry says that a test can hold it.
+test can hold enters its rule file, and its entry says that a test can hold it. An entry says this
+only where a test can hold the whole rule, because a later task deletes the entry when it writes
+the test. A part of the rule that the test does not hold then goes with the entry.
 
 **Each rule has an id**, such as `R-014` in `UNTESTABLE-RULES.md` and `C-007` in
 `UNTESTABLE-CONVENTIONS.md`. A citation of a rule names its id. The project chooses the form of a
@@ -294,12 +328,18 @@ change merges. After the merge, the next task reads the drift as fact.
 Example: CI runs a script for kind 1 on each pull request. An agent reads each pull request for
 kinds 2 to 4, and a person rules on its findings before the merge.
 
-**Fix each finding in the change that it reports on, or decline it.** A finding becomes new
-tracked work only where it passes the bar in "Rules": the writer names the consequence that the
-finding leads to. Otherwise the checks at the end of one piece of work produce the next piece of
-work, and that work ends with checks too. Example: a check finds a bug that the change did not
-cause, and its fix needs a migration. That finding becomes an issue. A check finds a test helper
-whose name uses a rejected word. That finding is fixed in the change, or declined.
+**A check does not report a missing entry, because a missing entry is not drift.** Whether a new
+concept earns an entry is the writer's decision under the bar, at the time of the change. A check
+that reports missing entries makes the documents grow at each review.
+
+**Fix each finding in the change that it reports on, or decline it.** A finding becomes new tracked
+work only where the writer names what the finding breaks if nobody acts on it. The writer names a
+fault in the product, or a wrong action that a capable reader would plausibly take and what that
+action breaks. Otherwise the checks at the end of one piece of work produce the next piece of
+work, and that work ends with checks too.
+Example: a check finds a bug that the change did not cause, and its fix needs a migration. That
+finding becomes an issue. A check finds a test helper whose name uses a rejected word. That finding
+is fixed in the change, or declined.
 
 **A check does not hold a plan or an issue to the standing documents.** The plan or the issue
 ends with its work. A check reports a plan or an issue only where it states a false fact about
@@ -311,7 +351,7 @@ the project.
 questions in step 4. A person on the project approves the list of moves in step 2. In step 4,
 that person answers the questions and reads back the result.
 
-1. **Write the map.** Write the five things that "The map" names into `CLAUDE.md`. Revise the map
+1. **Write the map.** Write the six things that "The map" names into `CLAUDE.md`. Revise the map
    after steps 2 and 3.
 2. **Move the existing content into its homes.** First, show a person on the project the list
    of moves. Do not cut text, or change what a rule means, before that person approves the list.
