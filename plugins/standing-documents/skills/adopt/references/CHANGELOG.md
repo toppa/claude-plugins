@@ -4,6 +4,42 @@ Each entry names one version of `adopt-standing-documents.md`. It says what chan
 a project that adopted an earlier version does about it. The newest entry comes first. A
 version below 1.0 is alpha.
 
+## 0.3.0
+
+**What changed:** Each bar asks for a named consequence: a wrong action, and what that action
+breaks. A finding from a review is not a consequence on its own. Five things follow from this:
+
+- The opening of each rule file states the bar of "Rules". Before, the opening stated the
+  file's scope, which is only what no automated test can hold, and it did not state the bar.
+  So the agent that added a rule never read the bar.
+- The glossary's bar asks for a consequence that the entry prevents: a reader's mistake, and
+  what that mistake breaks.
+- Where a change edits an entry or a rejected word that fails the bar, the change deletes it.
+  The opening of each file states this duty, because a later task reads the opening and not
+  this changelog.
+- A rejected word, such as a word on an `_Avoid_` line, passes the same bar as an entry.
+  Before, nothing limited the list of rejected words, and each one adds work to find and fix
+  its uses.
+- "Drift" says that each finding is fixed in the change, or declined. A finding becomes new
+  tracked work only where it passes the bar. Before, the checks at the end of one piece of work
+  could produce the next piece of work, with no end.
+
+**Action:**
+
+1. Add the bar to the opening of each rule file. Example: "A rule enters this file only where
+   the writer can name the consequence that it prevents: a wrong action, and what that action
+   breaks. A finding from a review is not a consequence on its own. Where a change edits an
+   entry that fails this bar, the change deletes the entry."
+2. Change the bar in the glossary's opening, and cover the rejected words. Example: "A word
+   enters this file only where the writer can name a consequence that its entry prevents: a
+   reader's mistake, and what that mistake breaks. A word goes on an `_Avoid_` line only where
+   the writer can name a consequence when the project uses that word. Where a change edits an
+   entry or a rejected word that fails this bar, the change deletes it."
+3. Add the rule for drift findings to the documentation duties in the map. Example: "Fix each
+   drift finding in the change, or decline it. A finding becomes new tracked work only where
+   it names a consequence."
+4. Do not sweep the documents for this version.
+
 ## 0.2.2
 
 **What changed:** The priority note that sends each definition to `GLOSSARY.md` names its

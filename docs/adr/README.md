@@ -28,11 +28,12 @@ points at nothing. So an ADR states the fact that the commit holds, or it cites 
 | [0010](0010-the-guides-rule-files-are-untestable-rules-and-untestable-conventions.md) | The guide's rule files are `UNTESTABLE-RULES.md` and `UNTESTABLE-CONVENTIONS.md` | 2026-10-09 |
 | [0011](0011-a-subagent-implements-each-plan-step-and-the-main-session-closes-it.md) | A subagent implements each plan step, and the main session closes it | 2026-10-11 |
 | [0017](0017-an-issue-skill-keeps-tracker-facts-in-a-tracker-file-and-workspace-values-in-a-profile.md) | An issue skill keeps tracker facts in a tracker file, and workspace values in a profile | 2026-10-21 |
-| [0018](0018-the-guide-states-each-homes-purpose-and-trusts-the-agents-judgment.md) | The guide states each home's purpose, and trusts the agent's judgment. [0019](0019-the-adr-bar-tests-the-cost-of-a-reversal-and-an-open-question-waits-in-its-work.md) narrows its decision 8, and [0021](0021-the-guide-ships-in-the-standing-documents-plugin-with-one-version-in-the-guide-plugin-json-and-the-tag.md) replaces its decision 11 | 2026-10-23 |
+| [0018](0018-the-guide-states-each-homes-purpose-and-trusts-the-agents-judgment.md) | The guide states each home's purpose, and trusts the agent's judgment. [0019](0019-the-adr-bar-tests-the-cost-of-a-reversal-and-an-open-question-waits-in-its-work.md) narrows its decision 8, [0021](0021-the-guide-ships-in-the-standing-documents-plugin-with-one-version-in-the-guide-plugin-json-and-the-tag.md) replaces its decision 11, and [0023](0023-a-rules-reason-names-a-consequence-and-a-review-finding-is-not-one.md) narrows its decision 3 | 2026-10-23 |
 | [0019](0019-the-adr-bar-tests-the-cost-of-a-reversal-and-an-open-question-waits-in-its-work.md) | The ADR bar tests the cost of a reversal, and an open question waits in its work | 2026-10-25 |
 | [0020](0020-the-public-repository-starts-with-one-commit-and-the-plans-live-in-a-private-repository.md) | The public repository starts with one commit, and the plans live in a private repository | 2026-10-25 |
 | [0021](0021-the-guide-ships-in-the-standing-documents-plugin-with-one-version-in-the-guide-plugin-json-and-the-tag.md) | The guide ships in the `standing-documents` plugin, with one version in the guide, `plugin.json`, and the tag | 2026-10-25 |
 | [0022](0022-a-stop-is-a-review-publish-or-blocking-stop-and-the-approval-mode-names-where-the-user-approves.md) | A stop is a review, publish, or blocking stop, and the approval mode names where the user approves | 2026-11-13 |
+| [0023](0023-a-rules-reason-names-a-consequence-and-a-review-finding-is-not-one.md) | A rule's reason names a consequence, and a review finding is not one | 2026-12-04 |
 
 An empty date means the record never gave one.
 
