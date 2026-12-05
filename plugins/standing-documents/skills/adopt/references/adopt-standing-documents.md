@@ -1,6 +1,6 @@
 # Adopt the standing-documents pattern
 
-Version 0.3.0 (alpha). The latest version and its changelog are at
+Version 0.3.1 (alpha). The latest version and its changelog are at
 `https://github.com/toppa/claude-plugins/tree/main/plugins/standing-documents/skills/adopt/references`.
 
 ## The problem, and what the pattern gives you
@@ -244,9 +244,12 @@ consequence, so a reviewer can test the bar. A rule such as "Keep methods short"
 because its reason names a change that breaks the code. A rule such as "Write good code" names
 no consequence, so it stays out.
 
-**Where a change edits an entry that fails the bar, the change deletes the entry.** This holds
-for a rule, a glossary entry, and a rejected word. The opening of each file states this duty
-beside the bar, because a later task reads the opening and not the guide.
+**Where a change edits an entry, and nobody can name its consequence, the change deletes the
+entry.** This holds for a rule, a glossary entry, and a rejected word. Where the consequence
+exists but the entry's reason does not name it, the change adds it to the reason. A rule whose
+reason leaves out its consequence still prevents that consequence, so a deletion loses a valid
+rule. The opening of each file states this duty beside the bar, because a later task reads the
+opening and not the guide.
 
 **A finding from a review is not a consequence on its own.** A reviewer can flag a word or a
 form that breaks nothing. A rule that answers such a finding lets each check produce the
