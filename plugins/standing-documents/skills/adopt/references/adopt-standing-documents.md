@@ -1,6 +1,6 @@
 # Adopt the standing-documents pattern
 
-Version 0.2.2 (alpha). The latest version and its changelog are at
+Version 0.3.0 (alpha). The latest version and its changelog are at
 `https://github.com/toppa/claude-plugins/tree/main/plugins/standing-documents/skills/adopt/references`.
 
 ## The problem, and what the pattern gives you
@@ -66,9 +66,17 @@ use a defined word, and they do not define it again. The words of the standing-d
 are the exception, as the priority notes in "The map" say. Example: "**Backorder**: an order line
 for a book that is out of stock. It ships when the stock arrives."
 
-**A word enters `GLOSSARY.md` only where the writer can name a real mistake that a reader makes
-without its entry.** A word that the project uses in its common sense stays out. The glossary's
-opening states this bar, because the agent that adds an entry reads the glossary first.
+**A word enters `GLOSSARY.md` only where the writer can name a consequence that its entry prevents:
+a reader's mistake, and what that mistake breaks.** "Rules" says more about a consequence. A word
+that the project uses in its common sense stays out. The glossary's opening states this bar, because
+the agent that adds an entry reads the glossary first.
+
+**A rejected word passes the same bar.** A glossary can list, under an entry, the words that the
+project does not use for that concept. A word goes on that list only where the writer can name a
+consequence when the project uses that word: a reader's mistake, and what that mistake breaks. Each
+rejected word costs more than its line, because each use of it in the project then becomes work to
+find and to fix. Example, under **Backorder**: "_Avoid_: delayed order. Reason: a support agent
+reads it as a late shipment, and promises a ship date that the shop does not have."
 
 If your tools load the glossary from another file, such as `CONTEXT.md`, read that name wherever
 this guide says `GLOSSARY.md`.
@@ -84,7 +92,11 @@ supplier's API. Reason: the API is slow and rate-limited, so the page times out 
 **`UNTESTABLE-CONVENTIONS.md` holds each rule about how we write the code and the documents,
 where no automated test can hold it.** Where such a rule is dropped, the product still works,
 but the code is harder to read or to change. Example: "C-002: Keep methods short. Reason: a long
-method hides its steps from the next reader."
+method hides its steps, so the next reader changes one step and breaks another."
+
+**What happens when a rule is dropped sorts the rule into one of the two files.** It does not
+decide whether the rule enters a file at all. "Rules" gives that bar, and the opening of each
+rule file states it, because the agent that adds a rule reads the file first.
 
 **The prefix "UNTESTABLE" says that each rule file is partial**, because the automated tests
 hold the other rules. A reader who sees `RULES.md` expects a complete list. That reader then
@@ -214,6 +226,8 @@ The documentation duties must cover these points:
 - Before the work finishes, move each decision and reason that a later reader needs out of the
   tracked work, and into its standing home.
 - Check for drift before the change merges, by the means that the project chose under "Drift".
+- Fix each drift finding in the change, or decline it. A finding becomes new tracked work only
+  where it passes the bar in "Rules".
 
 Example, one documentation duty in one project's words: "Before you change checkout, read
 `UNTESTABLE-RULES.md` and each ADR that the index lists under payments."
@@ -223,10 +237,22 @@ Example, one documentation duty in one project's words: "Before you change check
 **A rule says what every later change must keep.** Put it into an automated test where a test
 can hold it.
 
-**Otherwise, a rule enters a rule file only where the writer can name a real mistake that it
-prevents.** The entry gives its reason in one sentence. The agent judges whether the mistake is
-real. A rule such as "Keep methods short" can enter, and the agent applies it with judgment. A
-rule such as "Write good code" names no mistake, so it stays out.
+**Otherwise, a rule enters a rule file only where the writer can name the consequence that it
+prevents.** A consequence is a wrong action and what that action breaks, such as a bug, a wrong
+decision, or lost work. The entry gives its reason in one sentence, and the reason names the
+consequence, so a reviewer can test the bar. A rule such as "Keep methods short" can enter,
+because its reason names a change that breaks the code. A rule such as "Write good code" names
+no consequence, so it stays out.
+
+**Where a change edits an entry that fails the bar, the change deletes the entry.** This holds
+for a rule, a glossary entry, and a rejected word. The opening of each file states this duty
+beside the bar, because a later task reads the opening and not the guide.
+
+**A finding from a review is not a consequence on its own.** A reviewer can flag a word or a
+form that breaks nothing. A rule that answers such a finding lets each check produce the
+evidence for the next rule, and the documents then grow with no limit. Example: a reviewer flags
+a test helper whose name uses a rejected word. Nobody acts wrongly because of the name, so no
+rule about names in test helpers enters.
 
 **Where a test can later hold a rule, write the test, and delete the entry.** The rule then has
 one home, and it is the home that fails on the wrong change. Until a test holds it, a rule that a
@@ -264,6 +290,13 @@ change merges. After the merge, the next task reads the drift as fact.
 
 Example: CI runs a script for kind 1 on each pull request. An agent reads each pull request for
 kinds 2 to 4, and a person rules on its findings before the merge.
+
+**Fix each finding in the change that it reports on, or decline it.** A finding becomes new
+tracked work only where it passes the bar in "Rules": the writer names the consequence that the
+finding leads to. Otherwise the checks at the end of one piece of work produce the next piece of
+work, and that work ends with checks too. Example: a check finds a bug that the change did not
+cause, and its fix needs a migration. That finding becomes an issue. A check finds a test helper
+whose name uses a rejected word. That finding is fixed in the change, or declined.
 
 **A check does not hold a plan or an issue to the standing documents.** The plan or the issue
 ends with its work. A check reports a plan or an issue only where it states a false fact about
