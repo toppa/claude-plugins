@@ -4,6 +4,63 @@ Each entry names one version of `adopt-standing-documents.md`. It says what chan
 a project that adopted an earlier version does about it. The newest entry comes first. A
 version below 1.0 is alpha.
 
+## 0.4.0
+
+**What changed:** The bars admit fewer entries, and the map holds less. Before, the writer could
+name a possible wrong action for almost any entry. So the standing documents grew, and the map
+grew fastest, although the agent loads the map whole for every task. Eight things change:
+
+- Each bar asks for a wrong action that a capable reader, without the entry, would plausibly
+  take, and what that action breaks. A capable reader knows the map, and knows the file that
+  the wrong action edits or runs. Plain craft that a capable reader already has fails the bar, even
+  where it is good craft. So the guide's example "Keep methods short" now fails the
+  bar. A practice that holds in all of a team's projects can pass, where a capable reader would
+  plausibly break it.
+- A kept rule holds three things: the rule, the wrong action, and what that action breaks.
+  Each other sentence goes, unless a capable reader who has those three things would still go
+  wrong without it. An entry says that a test can hold it only where a test can hold the whole
+  rule.
+- The deletion duty uses the new bar. Where a change edits an entry, and nobody can name a
+  plausible wrong action and what it breaks, the change deletes the entry.
+- A personal instructions file is never a home. Where a project document and a personal file
+  disagree, the project document governs, and the map states this order.
+- Two homes hold less. `README.md` says how to install and run the project only where a capable
+  reader cannot get that from the code. A glossary entry says what a thing is, and states no
+  rule about the thing.
+- The map test: a sentence stays in the map only where a task needs it before the agent knows
+  which other file to read. A procedure that runs at one point in the work lives with what runs
+  it, and the map names it in one line. The map's target is about 1,000 words, as a house
+  heuristic. The starting priority notes lose the note that sorts a rule between the two rule
+  files, because the table of homes already sorts it.
+- A check does not report a missing entry. A missing entry is not drift. A check that reports
+  missing entries makes the documents grow at each review.
+- A finding becomes new tracked work only where the writer names what it breaks if nobody acts
+  on it: a fault in the product, or a wrong action that a capable reader would plausibly take
+  and what that action breaks. Without the first case, a check that finds a real bug cannot file it.
+
+**Action:**
+
+1. Change the bar and the deletion duty in the opening of each rule file and of the glossary.
+   Add the shape of a kept rule to the opening of each rule file. Example, for a rule file: "A
+   rule enters this file only where the writer can name a wrong action that a capable reader,
+   without the rule, would plausibly take, and what that action breaks. A finding from a review
+   is not a consequence on its own. An entry holds the rule and its consequence, and it keeps
+   another sentence only where a capable reader who has both would still go wrong without it.
+   Where a change edits a rule, and nobody can name a plausible wrong action and what it breaks,
+   the change deletes the rule. Where the consequence exists but the rule does not name it, the
+   change adds it to the reason."
+2. Add the line of order to the map. Example: "Where this project's documents and your personal
+   instructions disagree, this project's documents govern."
+3. A check for drift can report missing entries, such as the words that the glossary does not
+   define. Remove that part of the check.
+4. Where the map or a check limits new tracked work to a finding that names a wrong action, let
+   a finding that names a fault in the product pass too.
+5. Make one pass over each standing document. Give each entry one verdict: keep, simplify, or
+   delete. In a file that has no entries, such as `README.md` or `OPERATIONS.md`, give each
+   paragraph a verdict, and apply the bar to it as to an entry. Apply the map test to the map.
+   The pass adds no entry, and it opens no tracked work. Fix each finding in the pass, or decline
+   it. Step 4 of 0.3.0 held for that version only.
+
 ## 0.3.1
 
 **What changed:** The duty to delete an entry that fails the bar names its two cases. Where a
