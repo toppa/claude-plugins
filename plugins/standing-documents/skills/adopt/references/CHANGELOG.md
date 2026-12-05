@@ -4,6 +4,19 @@ Each entry names one version of `adopt-standing-documents.md`. It says what chan
 a project that adopted an earlier version does about it. The newest entry comes first. A
 version below 1.0 is alpha.
 
+## 0.3.1
+
+**What changed:** The duty to delete an entry that fails the bar names its two cases. Where a
+change edits an entry, and nobody can name its consequence, the change deletes the entry. Where
+the consequence exists but the entry's reason does not name it, the change adds it to the
+reason. Before, "an entry that fails the bar" had two readings. Under one of them, a change
+deleted a valid rule only because its reason did not name the consequence.
+
+**Action:** Where the opening of a file states the duty of 0.3.0, change it to name both cases.
+Example, for a rule file: "Where a change edits a rule, and nobody can name its consequence, the
+change deletes the rule. Where the consequence exists but the reason does not name it, the change
+adds it to the reason."
+
 ## 0.3.0
 
 **What changed:** Each bar asks for a named consequence: a wrong action, and what that action
