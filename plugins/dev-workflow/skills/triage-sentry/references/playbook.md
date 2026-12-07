@@ -213,6 +213,13 @@ process, the customer sees no error, and the customer may retry several times."
 Where the outcome is unknown, say that it is unknown. **Do not guess an impact, because
 that sentence ranks the issue.**
 
+**Each issue also carries a line on what gets worse while it waits:** what grows, for
+whom, and a number where the evidence gives one. Where nothing grows, the line says so,
+and a task for the issue ranks Low at most. **Measure the rate of a task before you
+propose it, because the reader cannot rank a task whose rate is unmeasured.** Measured
+2026-11-19: two tasks reached the tracker with an unmeasured rate. One log count showed
+no hit in 15 days, and both tasks were canceled the same day.
+
 ## 10. The deploy-regression signal
 
 Read the first-seen date of every issue that is not obvious noise. A specific date in the
