@@ -78,7 +78,10 @@ tracker" says:
   suggestion, and not a verdict. **Match it on the error class and the culprit, as "The
   tracker map" in `SKILL.md` says, before you call it a duplicate.** Where it matches, ask
   the user before the link. Measured 2026-09-30: `triageIntel` named REL-408 as the
-  duplicate of REL-409. The map and the search before filing both missed it.
+  duplicate of REL-409. The map and the search before filing both missed it. **Compare
+  the suspected causes of the two issues, and keep the better-evidenced one on the
+  issue that survives.** Measured 2026-09-30: the evidence on REL-408 disproved the
+  cause that REL-409 guessed.
 - **Make the integration link**, under "The integration link" below.
 
 ## The integration link
