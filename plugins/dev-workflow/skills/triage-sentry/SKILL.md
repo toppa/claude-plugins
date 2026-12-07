@@ -51,11 +51,14 @@ create a tracker issue, before the user confirms that action.
    `get_issue_activity` on the issue, and on every sibling the search returns. That
    history feeds rule 1 of the playbook, which counts archives.
 5. **Fetch detail only where it changes the decision.** `get_sentry_resource` returns
-   the issue, at about 20 KB, and it lands inline. Work in the main context, and start
-   no subagent. **Read application code at `origin/main`, and not in the working tree,
-   because a local checkout can lag.** Measured 2026-09-30: a checkout 283 commits
-   behind still held the initializer of the error monitor that the application used
-   before Sentry. Run `git fetch`, then read a file with `git show origin/main:<path>`.
+   the issue with one event. It can pass 60 KB, measured 2026-12-07 on an issue with a
+   deep stack, and the harness then saves it to a file. Read the fields that the
+   decision needs from that file, such as `codeLocation`, `event.exceptions` and
+   `event.contexts`. Work in the main context, and start no subagent. **Read application
+   code at `origin/main`, and not in the working tree, because a local checkout can
+   lag.** Measured 2026-09-30: a checkout 283 commits behind still held the initializer
+   of the error monitor that the application used before Sentry. Run `git fetch`, then
+   read a file with `git show origin/main:<path>`.
 6. **Classify against the playbook.** Match every issue against the tracker map before
    you propose a task.
 7. **Report, grouped by proposed action.** Put the Sentry URL on every row. Name any
