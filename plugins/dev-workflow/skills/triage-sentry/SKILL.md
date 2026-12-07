@@ -154,8 +154,8 @@ else already tracks.
 List the error-derived issues of the tracker, as the tracker file's section "Build the
 tracker map" says. Run the listing in a subagent where the descriptions are long. Have it
 return one row per issue and nothing else, with the tracker id, the URL, the title, the
-state type, the closure time, the error class, the culprit, and each Sentry id the issue
-names. A Sentry id is a short id, or the numeric id in a Sentry URL.
+state type, the closure time, the labels, the error class, the culprit, and each Sentry id
+the issue names. A Sentry id is a short id, or the numeric id in a Sentry URL.
 
 **A Sentry id in a description is a mention, and not ownership.** Before you treat a row
 as the owner of a Sentry id, read the sentence that names the id. Keep the id on the row
