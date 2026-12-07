@@ -136,7 +136,8 @@ the description. Supply these facts for its bug template:
 - **The current behavior and the expected behavior.**
 - **The steps to reproduce**, or the repro hypothesis where nobody reproduced it.
 - **The evidence**: the Sentry short id, the event count, the count of people affected,
-  and the first and last seen dates.
+  the first and last seen dates, and the stack frame, the error class and the payload
+  facts that the fix needs.
 - **The labels**: the product label of the project, plus every label in
   `tracker.labels`.
 - **Any second application** that the fix touches.
