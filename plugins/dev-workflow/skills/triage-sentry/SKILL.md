@@ -63,7 +63,16 @@ create a tracker issue, before the user confirms that action.
    and compare that count with the count pulled.** Grouped tables lose an issue in
    silence. Measured 2026-09-30: a report stated "21 pulled, 21 reported", and its tables
    held 20 rows.
-8. **Act on confirmation only.**
+8. **Act on confirmation only.** **Just before the writes, read the status of each Sentry
+   issue that a write changes, because the confirmation can come many minutes after the
+   report read it.** One `search_issues` call with an `issue:[...]` list,
+   `period: "90d"` and `limit: 100` reads them, and `get_sentry_resource` reads an issue
+   that the call misses. Where a status changed since the report, tell the user, and write
+   nothing to that issue. After each `update_issue` call, compare `changes.status.from` in
+   its result with the status in the report. Where the two differ, tell the user at once.
+   Measured 2026-11-12: a person closed a linked tracker issue about 13 minutes before a
+   confirmed archive. The close set the Sentry issue to resolve in the next release, and the
+   archive replaced that resolve.
 9. **Record every decision on the issue.** `update_issue` takes a `reason`, and Sentry
    posts that text to the activity feed, so one call applies the status and records why.
    Use `add_issue_note` where the decision changes no status, as for a decision to leave
