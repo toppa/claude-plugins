@@ -56,9 +56,11 @@ recency-ordered list of 250 missed two issues that mattered.
 status.** Measured 2026-10-15: an issue in To Do was archived on purpose, and it still
 owned a live error. The map held 118 rows without the flag, and 119 with it.
 
-Pass `fields` to `list_issues`, with `url`, `statusType`, `completedAt` and `canceledAt`.
-**`list_issues` cuts each description at about 500 characters, so a Sentry id after the
-cut does not appear.** Read a row with no Sentry id as unproven, and not as untracked.
+Pass `fields` to `list_issues`, with `url`, `statusType`, `completedAt`, `canceledAt` and
+`labels`. **`list_issues` cuts each description at about 500 characters, so a Sentry id after
+the cut does not appear.** Read a row with no Sentry id as unproven, and not as untracked.
+The reconciliation reads the attachments of the rows that it needs, under "Reconcile the
+tracker with Sentry" below.
 
 **An integration link shows as a `create_issue` entry with `provider: "Linear"` in
 `get_issue_activity`.** Its `data.location` holds the Linear URL. That entry is the
@@ -202,10 +204,28 @@ The integration syncs a Linear Done to a Sentry resolved, and no other Linear st
 each run compares the two systems. It fixes a mismatch that has one correct answer, and
 it reports a mismatch that needs a person.
 
-**The set.** Take the tracker map rows that name a Sentry id, and keep two groups:
+**The set.** Take two kinds of tracker map row:
+
+- A row whose description names a Sentry id.
+- A row that carries the product label of a project in scope.
+
+Of those rows, keep two groups:
 
 - Every open row.
 - Every row closed in the last 30 days: Done, Canceled or Duplicate.
+
+**Read the attachments of each row in the set that carries a product label in scope.** Call
+`get_issue` with `fields: ["attachments"]`. An integration link adds an attachment whose URL
+ends in `/issues/<numeric id>/`, so add each such id to the row. The description cut hides
+most links, and the attachment holds them. Measured 2026-12-07: of the 39 rows in the set
+with a product label in scope, 5 named a Sentry id in the listed description. One open row
+named none, and only its attachment showed the link that moved it from Done back to
+Triage. So expect about 40 calls. One of the 39 rows belonged to another team, so the read
+follows the product label, and not `tracker.team`. A row of another product keeps the ids
+of its description only, because its errors belong to projects outside the run.
+
+After this read, drop each row that still names no Sentry id, because the run has no Sentry
+issue to compare it with.
 
 **The window replaces a "since the last run" date, because the skill keeps no local
 state.** A closed row gets a mismatch only at the time it closes. A regression reopens
@@ -214,11 +234,16 @@ between two runs. A mismatch that closes outside the window is lost for good.
 
 **Read the Sentry side.** Three reads cover the set:
 
-1. **The status, in one call.** Call `search_issues` with
-   `query: "issue:[<id>,<id>,...]"`, `period: "90d"` and `limit: 100`. One call returns
-   every issue in the list, with its status. Measured 2026-09-29: three short ids in one
-   call returned all three, in about 1.5 KB. An issue quiet for more than 90 days does
-   not appear. Read each missing id with `get_sentry_resource`.
+1. **The status, in one call per id form.** `search_issues` takes short ids as
+   `issue:[<id>,<id>,...]`, and numeric ids as `issue.id:[<id>,<id>,...]`. Call it once for
+   each form, with `period: "90d"` and `limit: 100`. Each call returns every issue in its
+   list, with its status and its short id. Use the short id in reads 2 and 3. Measured
+   2026-09-29: three short ids in one call returned all three, in about 1.5 KB. Measured
+   2026-12-07: one `issue:` list that mixed both forms returned a 400 error, and one
+   `issue.id:` list returned all 21 of its issues. An issue quiet for more than 90 days
+   does not appear. Read each missing id with `get_sentry_resource`, with
+   `resourceType: "issue"` and the id in either form as `resourceId`. Measured 2026-12-07:
+   a numeric id there returned its issue.
 2. **The link, per issue.** Read `get_issue_activity`. A `create_issue` entry with
    `provider: "Linear"` is a link, and its `data.location` holds the Linear URL. The
    read is about 3 KB for an issue with a few notes.
