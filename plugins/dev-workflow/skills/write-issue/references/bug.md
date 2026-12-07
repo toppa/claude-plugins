@@ -52,7 +52,10 @@ the same symptom. Omit this section where it is empty.>
 - **Evidence**: write the error monitor's id for the error as bare text, because a search
   in a tracker finds an id and not a URL. Put the error monitor's URL on the issue as
   "Create order" in `SKILL.md` says. Describe the shape of leaked data, such as "an email
-  address in the message text", and quote no value.
+  address in the message text", and quote no value. Write the stack frame, the error
+  class and the payload facts that the fix needs into the issue, because the error
+  monitor deletes events after its retention period. A link to the error is a source for
+  the reader, and not a place the reader must visit.
 - **Context** holds facts. A guess goes in Suspected cause.
 - **Suspected cause** is optional. Label a guess as a guess.
 - **Acceptance criteria** state behavior that someone can observe. A spec is how the

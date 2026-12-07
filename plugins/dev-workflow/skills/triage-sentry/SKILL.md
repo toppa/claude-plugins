@@ -51,11 +51,14 @@ create a tracker issue, before the user confirms that action.
    `get_issue_activity` on the issue, and on every sibling the search returns. That
    history feeds rule 1 of the playbook, which counts archives.
 5. **Fetch detail only where it changes the decision.** `get_sentry_resource` returns
-   the issue, at about 20 KB, and it lands inline. Work in the main context, and start
-   no subagent. **Read application code at `origin/main`, and not in the working tree,
-   because a local checkout can lag.** Measured 2026-09-30: a checkout 283 commits
-   behind still held the initializer of the error monitor that the application used
-   before Sentry. Run `git fetch`, then read a file with `git show origin/main:<path>`.
+   the issue with one event. It can pass 60 KB, measured 2026-12-07 on an issue with a
+   deep stack, and the harness then saves it to a file. Read the fields that the
+   decision needs from that file, such as `codeLocation`, `event.exceptions` and
+   `event.contexts`. Work in the main context, and start no subagent. **Read application
+   code at `origin/main`, and not in the working tree, because a local checkout can
+   lag.** Measured 2026-09-30: a checkout 283 commits behind still held the initializer
+   of the error monitor that the application used before Sentry. Run `git fetch`, then
+   read a file with `git show origin/main:<path>`.
 6. **Classify against the playbook.** Match every issue against the tracker map before
    you propose a task.
 7. **Report, grouped by proposed action.** Put the Sentry URL on every row. Name any
@@ -63,7 +66,16 @@ create a tracker issue, before the user confirms that action.
    and compare that count with the count pulled.** Grouped tables lose an issue in
    silence. Measured 2026-09-30: a report stated "21 pulled, 21 reported", and its tables
    held 20 rows.
-8. **Act on confirmation only.**
+8. **Act on confirmation only.** **Just before the writes, read the status of each Sentry
+   issue that a write changes, because the confirmation can come many minutes after the
+   report read it.** One `search_issues` call with an `issue:[...]` list,
+   `period: "90d"` and `limit: 100` reads them, and `get_sentry_resource` reads an issue
+   that the call misses. Where a status changed since the report, tell the user, and write
+   nothing to that issue. After each `update_issue` call, compare `changes.status.from` in
+   its result with the status in the report. Where the two differ, tell the user at once.
+   Measured 2026-11-12: a person closed a linked tracker issue about 13 minutes before a
+   confirmed archive. The close set the Sentry issue to resolve in the next release, and the
+   archive replaced that resolve.
 9. **Record every decision on the issue.** `update_issue` takes a `reason`, and Sentry
    posts that text to the activity feed, so one call applies the status and records why.
    Use `add_issue_note` where the decision changes no status, as for a decision to leave
@@ -124,7 +136,8 @@ the description. Supply these facts for its bug template:
 - **The current behavior and the expected behavior.**
 - **The steps to reproduce**, or the repro hypothesis where nobody reproduced it.
 - **The evidence**: the Sentry short id, the event count, the count of people affected,
-  and the first and last seen dates.
+  the first and last seen dates, and the stack frame, the error class and the payload
+  facts that the fix needs.
 - **The labels**: the product label of the project, plus every label in
   `tracker.labels`.
 - **Any second application** that the fix touches.
@@ -323,7 +336,12 @@ class no longer arrives:
 
 1. **A filter drops the class.** The application's Sentry filter at `origin/main` names
    it, such as a list of ignored exceptions in the SDK's configuration, or a
-   `before_send` callback.
+   `before_send` callback. **A filter on message text proves the drop only where it
+   matches every wording of the error, because each browser engine words a fault its
+   own way.** Confirm the drop with `search_errors`, with `period: "90d"` and
+   `fields: ["release", "count()"]`: no event arrives on a release that holds the
+   filter. Measured 2026-09-30: a filter removed 94 of 95 events. The one left came from
+   an older engine's wording, and one such event a week kept the issue in the queue.
 2. **The fix shipped.** The bullet names a tracker issue that is Done, and the recurrence
    search of run item 4, with `lastSeen:>` the close time in UTC, returns nothing.
 

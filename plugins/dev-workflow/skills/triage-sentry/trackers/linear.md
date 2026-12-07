@@ -78,7 +78,10 @@ tracker" says:
   suggestion, and not a verdict. **Match it on the error class and the culprit, as "The
   tracker map" in `SKILL.md` says, before you call it a duplicate.** Where it matches, ask
   the user before the link. Measured 2026-09-30: `triageIntel` named REL-408 as the
-  duplicate of REL-409. The map and the search before filing both missed it.
+  duplicate of REL-409. The map and the search before filing both missed it. **Compare
+  the suspected causes of the two issues, and keep the better-evidenced one on the
+  issue that survives.** Measured 2026-09-30: the evidence on REL-408 disproved the
+  cause that REL-409 guessed.
 - **Make the integration link**, under "The integration link" below.
 
 ## The integration link
@@ -171,6 +174,18 @@ The Done of the Linear issue then resolves the Sentry issue in the next release.
 issue counts as linked while a Linear issue still holds its Sentry attachment, also after
 an unlink, because the cancel of 2026-11-10 came after an unlink.
 
+**To archive a linked Sentry issue so that the archive cannot change its Linear issue,
+detach the two first, in this order:**
+
+1. Delete the Sentry attachment from the Linear issue with `delete_attachment`. `get_issue`
+   returns the attachment's id in `attachments`.
+2. Call `unlink_issue`, and read the issue's links, as "Move a link" says.
+3. Change the Linear status, where the decision changes it.
+4. Archive the Sentry issue.
+
+The Sentry issue is then no longer linked, so the archive cannot reach the Linear issue.
+Measured 2026-12-07: a Done Linear issue stayed Done after this order.
+
 Read the Linear status again after each archive of a linked issue. Where the status
 changed, tell the user before the run ends. Name the Linear issue, its old status, and its
 new status. Do not set the old status back before the user confirms, because the owner of
@@ -191,6 +206,16 @@ issue moved to Triage one second after Sentry marked its linked issue as a regre
 run has measured whether an escalation out of an `untilEscalating` archive does the same.
 A reopen can restart the issue's SLA, so the reopen belongs to the user, under rule 4 of
 "The tracker map" in `SKILL.md`.
+
+**Where a regression has reopened a Done issue, read the event that caused it before you
+propose anything.** The activity feed of the Sentry issue shows that reopen as a
+`set_resolved_in_release` by Linear, followed by a `set_regression`. Where the event ran
+through code that the fix changed, on a release that holds the fix, the fix may have
+failed, so offer a comment for the owner of the Linear issue. Otherwise propose to set the
+Linear issue back to Done, and to detach and archive the Sentry issue under "Archive a
+linked issue". Measured 2026-12-07: a fix changed account recovery, and the linked Sentry
+issue grouped a report on sign-in that the fix did not touch. One failed sign-in reopened
+the Linear issue, and the maintainer restored Done without a question to the owner.
 
 Link a Sentry issue to a closed Linear issue only where the Linear issue's tracker map row
 names that Sentry issue, as the first Done row of the table under "Reconcile the tracker
@@ -274,6 +299,7 @@ An archived Sentry issue has the status `ignored`.
 | Linear | Sentry | The run does this |
 | --- | --- | --- |
 | Open | No link to this Linear issue | Makes the link, under "The integration link" |
+| In Triage | The latest status entry is a `set_regression`, after a `set_resolved_in_release` by Linear | Reads the event, under "A link reopens a closed issue" |
 | Canceled | `unresolved` | Archives at `untilEscalating`, with a `reason` that names the Linear issue |
 | Done | Not `resolved`, and last seen before the close time | Makes the link where it is absent, then resolves the issue, with a `reason` that names the Linear issue |
 | Done | Last seen after the close time | Reports both times. The fix may not work |

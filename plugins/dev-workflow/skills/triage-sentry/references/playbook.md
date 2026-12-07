@@ -43,6 +43,15 @@ fresh group for an old defect. The sibling search is the guard, and it is imperf
 
 Where no class fits, report the issue with the evidence and propose no action.
 
+**Read one event before you call an issue noise, because a title is a grouping key and not
+a summary.** Read the exception, the stack, `contexts` and `extra` in the result of
+`get_sentry_resource`. A wrapper error can carry the real fault in `contexts`. Measured
+2026-12-07: an issue titled `Uncaught, unspecified "error" event` held a search
+provider's connection error in `contexts.Error`. **Give the issues of one fault one
+class.** One fault can arrive as two issues through two code paths, and the
+`relatedIssues` of that result can name the other one. Measured 2026-12-07: the issue
+above named the issue of the same connection error as `same_trace`.
+
 Archive forever is the end point for noise. Sentry's "Delete and Discard Forever" stops
 collection, and no tool in the catalog performs it. Recommend it in prose where the
 volume justifies it.
@@ -150,9 +159,9 @@ This rubric ranks a task. Use the first row that matches.
 A security exposure that a real attacker can use counts as real harm, even with zero
 events. Staff count as real users in every row.
 
-**A task for an issue with one event needs proof that a real person hit the defect.** One
-event cannot tell a customer from a test session, a scanner, or a one-off. This rule does
-not apply to a security exposure that a real attacker can use, because that exposure
+**A task for an issue with one occurrence needs proof that a real person hit the defect.**
+One event cannot tell a customer from a test session, a scanner, or a one-off. This rule
+does not apply to a security exposure that a real attacker can use, because that exposure
 counts as real harm with zero events. Read the request behind the event in the
 application's request log, through the event's request id. Report where the request came
 from, and what the person did next. For a background job, which carries no request, read
@@ -162,13 +171,32 @@ test session is not that proof. Count how often the code path runs and how often
 fails. The count picks the row of the rubric, and it never stands in for the proof. Where
 no proof exists, the issue gets the class "Archive with a condition". Measured
 2026-12-01: for one event of a refused upgrade, the request log showed a referer from a
-pricing page and a customer who left without paying. The maintainer approved the task on
-that proof.
+pricing page and a customer who left without paying. That is the proof this rule asks for.
+
+**For a single occurrence, the proof is necessary, and it does not earn a task on its
+own.** Count occurrences, and not events, because one job and its retries are one
+occurrence. Report the impact, and the evidence that the defect can occur again: the run
+rate of the code path and its failures, from the count above. Default to "Archive with a
+condition". Propose a task only for a named difference, such as a second occurrence, or a
+person locked out with no workaround. Where one customer may still be harmed, propose that
+the owner of the code checks that customer, beside the archive. Measured 2026-12-07: two
+single events each had a proven real person. One code path ran 3 times in 30 days, and
+the other failed once in 1,797 runs. The maintainer archived both, and sent a check on the
+second customer to the owner of the code.
 
 **A defect below Low gets the class "Archive with a condition" from rule 2, and not a
 task.** The condition brings the issue back to the queue where the harm grows.
 
-## 8. Two Sentry cautions
+## 8. Three Sentry cautions
+
+**Rank an issue on its count of production events, because the count that the issue
+shows adds the events of every environment.** An `environment:` filter in the query
+selects the issue, and it leaves that count unchanged. Count the events per environment
+with `search_errors`, with `query: "issue:<short id>"`, `period: "90d"` and
+`fields: ["environment", "count()"]`. Pass the `period`, because the default window of
+`search_errors` is 14 days. Measured 2026-12-07: `search_issues` listed an
+issue at 527 events under a query that held `environment:production`, and the issue had
+447 events in production and 80 in staging.
 
 **Read a user count against the age of the issue, and against its culprit.** A count on a
 minutes-old issue means nothing yet. A zero on a background job is accurate rather than
@@ -193,6 +221,13 @@ process, the customer sees no error, and the customer may retry several times."
 
 Where the outcome is unknown, say that it is unknown. **Do not guess an impact, because
 that sentence ranks the issue.**
+
+**Each issue also carries a line on what gets worse while it waits:** what grows, for
+whom, and a number where the evidence gives one. Where nothing grows, the line says so,
+and a task for the issue ranks Low at most. **Measure the rate of a task before you
+propose it, because the reader cannot rank a task whose rate is unmeasured.** Measured
+2026-11-19: two tasks reached the tracker with an unmeasured rate. One log count showed
+no hit in 15 days, and both tasks were canceled the same day.
 
 ## 10. The deploy-regression signal
 
