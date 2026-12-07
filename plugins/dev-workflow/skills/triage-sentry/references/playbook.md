@@ -43,6 +43,15 @@ fresh group for an old defect. The sibling search is the guard, and it is imperf
 
 Where no class fits, report the issue with the evidence and propose no action.
 
+**Read one event before you call an issue noise, because a title is a grouping key and not
+a summary.** Read the exception, the stack, `contexts` and `extra` in the result of
+`get_sentry_resource`. A wrapper error can carry the real fault in `contexts`. Measured
+2026-12-07: an issue titled `Uncaught, unspecified "error" event` held a search
+provider's connection error in `contexts.Error`. **Give the issues of one fault one
+class.** One fault can arrive as two issues through two code paths, and the
+`relatedIssues` of that result can name the other one. Measured 2026-12-07: the issue
+above named the issue of the same connection error as `same_trace`.
+
 Archive forever is the end point for noise. Sentry's "Delete and Discard Forever" stops
 collection, and no tool in the catalog performs it. Recommend it in prose where the
 volume justifies it.
