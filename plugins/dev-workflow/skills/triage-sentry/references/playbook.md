@@ -168,7 +168,16 @@ that proof.
 **A defect below Low gets the class "Archive with a condition" from rule 2, and not a
 task.** The condition brings the issue back to the queue where the harm grows.
 
-## 8. Two Sentry cautions
+## 8. Three Sentry cautions
+
+**Rank an issue on its count of production events, because the count that the issue
+shows adds the events of every environment.** An `environment:` filter in the query
+selects the issue, and it leaves that count unchanged. Count the events per environment
+with `search_errors`, with `query: "issue:<short id>"`, `period: "90d"` and
+`fields: ["environment", "count()"]`. Pass the `period`, because the default window of
+`search_errors` is 14 days. Measured 2026-12-07: `search_issues` listed an
+issue at 527 events under a query that held `environment:production`, and the issue had
+447 events in production and 80 in staging.
 
 **Read a user count against the age of the issue, and against its culprit.** A count on a
 minutes-old issue means nothing yet. A zero on a background job is accurate rather than
