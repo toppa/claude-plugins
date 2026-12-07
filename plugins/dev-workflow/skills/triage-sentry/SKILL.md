@@ -332,7 +332,12 @@ class no longer arrives:
 
 1. **A filter drops the class.** The application's Sentry filter at `origin/main` names
    it, such as a list of ignored exceptions in the SDK's configuration, or a
-   `before_send` callback.
+   `before_send` callback. **A filter on message text proves the drop only where it
+   matches every wording of the error, because each browser engine words a fault its
+   own way.** Confirm the drop with `search_errors`, with `period: "90d"` and
+   `fields: ["release", "count()"]`: no event arrives on a release that holds the
+   filter. Measured 2026-09-30: a filter removed 94 of 95 events. The one left came from
+   an older engine's wording, and one such event a week kept the issue in the queue.
 2. **The fix shipped.** The bullet names a tracker issue that is Done, and the recurrence
    search of run item 4, with `lastSeen:>` the close time in UTC, returns nothing.
 
