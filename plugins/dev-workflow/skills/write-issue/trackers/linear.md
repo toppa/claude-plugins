@@ -138,3 +138,24 @@ does not match it. One operation that fails stops the whole save, and nothing ch
 Where the save fails, read the item again. Build each operation again against the text
 that comes back, with anchors that each match once. Where a teammate changed a passage
 that the change touches, show the user both versions, and ask before you save again.
+
+## Confirm a save before a retry
+
+**Read the issue back before you send a save again, because a second save of a write that
+landed repeats it.** A retried `patch` inserts its text twice, and a retried create makes a
+duplicate issue.
+
+- **A stale result.** `save_issue` can return the issue as it was before the write, with
+  the old `updatedAt`. A read with `get_issue` or `list_comments` can show the old state
+  for 1 to 3 minutes. Wait a few minutes, and read again before you call the save failed.
+  Measured 2026-10-19: two saves returned the old state, and both had applied. Measured
+  2026-12-07: a `patch`, a status change and two comments each read as missing for 1 to
+  3 minutes, and then all showed.
+- **A timeout.** `save_issue` can return "The operation timed out." Measured 2026-10-15:
+  one such create made no issue. No run has measured whether a timed-out create can make
+  the issue later. A late create that lands before the retry takes the number before the
+  retry's identifier, and one that lands after the retry takes the number after it. So
+  wait a few minutes after the retry, and then read both of those numbers with
+  `get_issue`. Where one of them holds the same title, tell the user that it is a
+  duplicate. `list_issues` cannot prove this, because its search index lags behind a
+  create.
