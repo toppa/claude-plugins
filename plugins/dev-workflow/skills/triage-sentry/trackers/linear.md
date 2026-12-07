@@ -214,11 +214,16 @@ between two runs. A mismatch that closes outside the window is lost for good.
 
 **Read the Sentry side.** Three reads cover the set:
 
-1. **The status, in one call.** Call `search_issues` with
-   `query: "issue:[<id>,<id>,...]"`, `period: "90d"` and `limit: 100`. One call returns
-   every issue in the list, with its status. Measured 2026-09-29: three short ids in one
-   call returned all three, in about 1.5 KB. An issue quiet for more than 90 days does
-   not appear. Read each missing id with `get_sentry_resource`.
+1. **The status, in one call per id form.** `search_issues` takes short ids as
+   `issue:[<id>,<id>,...]`, and numeric ids as `issue.id:[<id>,<id>,...]`. Call it once for
+   each form, with `period: "90d"` and `limit: 100`. Each call returns every issue in its
+   list, with its status and its short id. Use the short id in reads 2 and 3. Measured
+   2026-09-29: three short ids in one call returned all three, in about 1.5 KB. Measured
+   2026-12-07: one `issue:` list that mixed both forms returned a 400 error, and one
+   `issue.id:` list returned all 21 of its issues. An issue quiet for more than 90 days
+   does not appear. Read each missing id with `get_sentry_resource`, with
+   `resourceType: "issue"` and the id in either form as `resourceId`. Measured 2026-12-07:
+   a numeric id there returned its issue.
 2. **The link, per issue.** Read `get_issue_activity`. A `create_issue` entry with
    `provider: "Linear"` is a link, and its `data.location` holds the Linear URL. The
    read is about 3 KB for an issue with a few notes.
