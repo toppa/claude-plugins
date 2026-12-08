@@ -229,10 +229,19 @@ The integration syncs a Linear Done to a Sentry resolved, and no other Linear st
 each run compares the two systems. It fixes a mismatch that has one correct answer, and
 it reports a mismatch that needs a person.
 
-**The set.** Take two kinds of tracker map row:
+**The set covers the Sentry issues of the projects in scope only, because the team of each
+other project fixes its own mismatches.** Take two kinds of tracker map row:
 
-- A row whose description names a Sentry id.
 - A row that carries the product label of a project in scope.
+- A row of another product whose description names a short id of a project in scope. A
+  short id starts with the slug of its project in upper case, such as `CHECKOUT-7` for
+  `checkout`. Measured 2026-12-08 on four projects.
+
+Measured 2026-12-08: the label in `tracker.labels` covered the whole tracker workspace. A
+set that took every row with a Sentry id held 182 rows of other products. Those rows cost
+most of 149 `search_issues` calls and 119 `get_issue_activity` calls. One of them named an
+issue of a project in scope, by its short id. None of their numeric ids belonged to a
+project in scope.
 
 Of those rows, keep two groups:
 
@@ -246,8 +255,8 @@ most links, and the attachment holds them. Measured 2026-12-07: of the 39 rows i
 with a product label in scope, 5 named a Sentry id in the listed description. One open row
 named none, and only its attachment showed the link that moved it from Done back to
 Triage. So expect about 40 calls. One of the 39 rows belonged to another team, so the read
-follows the product label, and not `tracker.team`. A row of another product keeps the ids
-of its description only, because its errors belong to projects outside the run.
+follows the product label, and not `tracker.team`. A row of another product keeps only the
+short ids of projects in scope from its description.
 
 After this read, drop each row that still names no Sentry id, because the run has no Sentry
 issue to compare it with.
@@ -259,24 +268,40 @@ between two runs. A mismatch that closes outside the window is lost for good.
 
 **Read the Sentry side.** Three reads cover the set:
 
-1. **The status, in one call per id form.** `search_issues` takes short ids as
-   `issue:[<id>,<id>,...]`, and numeric ids as `issue.id:[<id>,<id>,...]`. Call it once for
-   each form, with `period: "90d"` and `limit: 100`. Each call returns every issue in its
-   list, with its status and its short id. Use the short id in reads 2 and 3. Measured
-   2026-09-29: three short ids in one call returned all three, in about 1.5 KB. Measured
-   2026-12-07: one `issue:` list that mixed both forms returned a 400 error, and one
-   `issue.id:` list returned all 21 of its issues. An issue quiet for more than 90 days
-   does not appear. Read each missing id with `get_sentry_resource`, with
-   `resourceType: "issue"` and the id in either form as `resourceId`. Measured 2026-12-07:
-   a numeric id there returned its issue.
+1. **The status, in one call per project in scope and per id form.** `search_issues` takes
+   short ids as `issue:[<id>,<id>,...]`, and numeric ids as `issue.id:[<id>,<id>,...]`. Pass
+   `projectSlugOrId`, `period: "90d"` and `limit: 100`. **Name the project in each call,
+   because a call with no project skips some projects of the organization and reports no
+   error.** Measured 2026-12-08: with no project, a short id and a numeric id of another
+   team's project each returned nothing. With its project, the short id returned its issue.
+   A short id names its project, so send it in the call of that project only. A numeric id
+   does not name its project, so send the whole numeric list in the call of each project.
+   Each call returns the issues of its own project, with the status and the short id of
+   each. Use the short id in reads 2 and 3. Measured 2026-09-29: three short ids in one
+   call returned all three, in about 1.5 KB. Measured 2026-12-07: one `issue:` list that
+   mixed both forms returned a 400 error, and one `issue.id:` list returned all 21 of its
+   issues.
+
+   **A short id that Sentry cannot resolve, such as the id of a merged or a deleted issue,
+   fails the whole `issue:` list with a 400 error.** A numeric list skips such an id and
+   returns the others. Where a short-id list fails, split it until the bad id stands alone.
+   Read that id as a missing id, as the next paragraph says. Measured 2026-12-08: a live id
+   beside an unknown id returned a 400 error, and one run spent about 25 searches to find
+   merged and deleted ids this way.
+
+   An issue quiet for more than 90 days does not appear. Read each missing id with
+   `get_sentry_resource`, with `resourceType: "issue"` and the id in either form as
+   `resourceId`. Where the result names a project outside the scope, drop the id. Measured
+   2026-12-07: a numeric id there returned its issue.
 2. **The link, per issue.** Read `get_issue_activity`. A `create_issue` entry with
    `provider: "Linear"` is a link, and its `data.location` holds the Linear URL. The
    read is about 3 KB for an issue with a few notes.
 3. **The last event, per Done row that Sentry did not resolve.** `search_issues` gives
    the last seen time as relative text, such as "9 hours ago", and that cannot settle
-   the order of two times. So call `search_issues` with
-   `query: "issue:<id> lastSeen:>2026-09-22T20:26:31"`, the close time in UTC. One
-   result means an event came after the close time. No result means none did.
+   the order of two times. So call `search_issues` with the project of the issue as
+   `projectSlugOrId`, and with `query: "issue:<id> lastSeen:>2026-09-22T20:26:31"`, the
+   close time in UTC. One result means an event came after the close time. No result means
+   none did.
 
 A link belongs to a Linear issue when its URL holds `/issue/<identifier>/`.
 **Match the identifier, and not the whole URL, because Linear changes the slug when the
