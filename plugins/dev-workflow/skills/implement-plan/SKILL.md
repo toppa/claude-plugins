@@ -117,13 +117,25 @@ code to commit.
 
 1. **Run the checks.** Run the tests and the linters over the changed files. The project's
    CLAUDE.md names the commands.
-2. **Ask for a review.** Where the project's CLAUDE.md routes a change to a reviewer, send
-   the changed files there first, and act on the report before you ask the user. Where
-   CLAUDE.md routes none, skip that. Ask the user to review the code. Name where the code
-   departed from the plan. Wait for them to confirm that the review is finished and the code
-   is approved. Until they confirm, leave the plan unchanged and draft no commit message.
-   The review by the user is a review stop, so under `before push`, skip it. Go on to step 3
-   after the checks pass and you act on any report from the reviewer.
+2. **Ask for a review.** Where the step carries an `**Early review:**` line, run each review
+   that it names, and act on each report before you ask the user:
+   - `code` starts a subagent that runs the pr-review skill in local mode, with the base
+     `HEAD`. The step's commit comes at step 5, so the step's change is still the uncommitted
+     change. The subagent reads [the pr-review skill](../pr-review/SKILL.md) by path, because
+     only the user can invoke that skill. Where the run works in a worktree, the brief names
+     that directory, because a subagent's shell starts in the main checkout.
+   - `docs` starts a subagent that runs the drift checks that the project's CLAUDE.md names,
+     on the same diff, in the same directory. Where CLAUDE.md names no drift check, skip it.
+
+   Where the line names both, start the two subagents at the same time. Where the step
+   carries no line, start no review agent. The final review in "After the final step" covers
+   that step, with the rest of the branch, before the push.
+
+   Ask the user to review the code. Name where the code departed from the plan. Wait for them
+   to confirm that the review is finished and the code is approved. Until they confirm, leave
+   the plan unchanged and draft no commit message. The review by the user is a review stop,
+   so under `before push`, skip it. Go on to step 3 after the checks pass and you act on each
+   early review.
 
    The main session makes a fix that adds little to its context, such as a fix whose exact
    text a review wrote, or a change of a few lines of prose. A new agent of the kind that
@@ -135,10 +147,23 @@ code to commit.
    Run the checks again after each fix. Do not send the fixes to a second review by default,
    because a second review reads the whole change again. The first review already named each
    problem and its fix. Read the diff of the fixes against the findings you acted on instead.
-   Send the fixes to a new agent of the reviewer's kind only where a fix is large. A new or
+   Send the fixes to a new early review of the same kind only where a fix is large. A new or
    rewritten method is a large fix. Also send them where a fix changes behavior that the first
    review did not see. Where a problem remains after two rounds of fixes, make a blocking stop,
    and ask the user. **Two is a house heuristic with no external source.**
+
+   **Write each early review into the review log** after you act on it. A commit message
+   keeps only the fixes, so the log is the only record of a declined finding. The final review
+   reads the log, and a finding declined or deferred here comes back only with new evidence.
+   The file's name is the issue's key, or else the plan's file name without `.md`, followed by
+   `-review-log.md`. Put it in the main worktree's `tmp/` where git ignores that directory,
+   or else in `~/tmp/`. That is the place of the `draft PR` run report, so a restarted run
+   finds the log the same way. Write one section for each early review: its kind, `code` or
+   `docs`, the step, the base, and each finding as the review reported it. Give each finding
+   its outcome:
+   - Fixed in `<sha>`. The fix goes into this step's commit, so add that SHA after step 5.
+   - Declined, with the reason.
+   - Deferred, with the place where it went.
 3. **Update the plan document.** Mark the step ✅. Where the implementation departed from
    the plan, edit the step to match what you built. Edit every later step the departure
    changes. The plan holds no historical record.
@@ -166,19 +191,15 @@ Under `draft PR`, run these bullets in the order they appear.
   find it.
 - Keep the plan file. Trim it to its Context and a short record per step. The Context is
   the handoff to the plan that follows it, and it is what earns the file its keep.
-- **Run the checks for drift that the project's CLAUDE.md names.** Fix each finding that is
-  drift. Route the fix of each finding as step 2 of the "Step completion workflow" says. Ask
-  the user about each finding that is not clearly drift. Where CLAUDE.md names no check, skip
-  this bullet.
-
-  A finding that is not clearly drift is a review stop. Under `before push`, fix each finding
-  that is clearly drift. Name every other finding in the final report. Do not record an
-  exemption, such as an entry in a check's list of exceptions, because an exemption hides the
-  finding from every later run.
-- **Commit the edits that the bullets above made,** before the close and the PR, because the
-  PR holds only committed work. Where the commits include the plan, set its Status line to
-  `done` first. Draft the message with the commit-messages skill. Under `before push`, commit
-  without the approval of the message.
+- **Commit the edits that the bullets above made,** before the final review, so that the
+  review reads every commit. Draft the message with the commit-messages skill. Under
+  `before push`, commit without the approval of the message.
+- **Run the final review.** Read [final-review.md](references/final-review.md) and follow it.
+  It runs before the close of the issue and before the offer of a PR, because the push comes
+  after them.
+- **Set the plan's Status line to `done`,** after the last fix of the final review. Where the
+  commits include the plan, fold the change into the commit of the edits above. Under
+  `before push`, a finding in the final report does not hold it back.
 - **Close the issue, where the plan carries an `**Issue:**` line.** Load the implement-issue
   skill. Run its "Close the issue" section for the issue that the line names. The close stops
   for one approval of its ticks. That approval is a publish stop, so it holds under
@@ -189,12 +210,10 @@ Under `draft PR`, run these bullets in the order they appear.
   [finish-with-a-draft-pr.md](references/finish-with-a-draft-pr.md) and follow it. Ask
   first, because a push and a PR are writes that others see, so the offer is a publish stop.
   Under `draft PR`, follow it with no offer.
-- Set the plan's Status line to `done`, where the commit above did not set it. Under
-  `before push`, a finding in the final report does not hold it back.
 - **Under `before push`, end with a report to the user.** Under `draft PR`, these items go into
   the final report of `finish-with-a-draft-pr.md`, so that the user gets one report. The
   report names three things:
   1. Each review stop that the plan marks, and that the run skipped.
   2. What the user can still review. Each commit of the run is open to review, because no
      step stopped for a code review.
-  3. Each finding from a check for drift that the run did not fix.
+  3. Each finding from the final review that the run did not fix.

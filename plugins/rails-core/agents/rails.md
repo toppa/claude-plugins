@@ -11,7 +11,7 @@ skills:
   - rails-core:postgres-patterns
   - rails-core:rails-8-idioms
   - rails-core:rails-architecture
-  - rails-core:review-ruby-code
+  - rails-core:ruby-code-criteria
   - rails-core:security-audit
 ---
 
@@ -81,7 +81,7 @@ These `rails-core` skills are installed and not preloaded. Invoke one by name wh
 subject comes up: `brakeman`, `rubocop`, `caching-strategies`, `solid-queue-setup`,
 `authentication-flow`. `rubycritic` is the measurement case: invoke it when the user asks
 for a code-quality measurement, or when you want a before-and-after number on a refactor
-you just made. Smells you find by reading a diff are `review-ruby-code`'s, which you
+you just made. Smells you find by reading code are `ruby-code-criteria`'s, which you
 already hold, so finishing a Ruby task does not call for a rubycritic run.
 
 Four more ship in this plugin and you cannot reach them: `testprof`,

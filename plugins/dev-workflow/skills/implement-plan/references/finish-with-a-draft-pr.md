@@ -37,44 +37,19 @@ with no offer first, and "In the `draft PR` mode" below adds its rules.
 [draft-pr-mode.md](draft-pr-mode.md) defines the mode, the decision list, and the report
 file.
 
-- **A cold review of the PR, in a subagent that starts when the PR opens,** in parallel with
-  the CI wait. The subagent reads [the pr-review skill](../../pr-review/SKILL.md) and
-  follows it on the PR's URL. It reads the skill by path because only the user can invoke the
-  skill, and the pr-review-queue skill reads it the same way. The brief changes five defaults
-  of the skill:
-  - The run's worktree is the review directory, and it sits on the PR head. Review it in
-    place: build no worktree, and move no branch.
-  - The PR is the run's own work, so the scope is the whole diff, with no question.
-  - Post nothing, and return the report.
-  - The subagent cannot ask the user, so a question that the skill stops for goes into the
-    report.
-  - The review also reads the PR's text, because no person reads it before the push. It
-    checks each commit message against all of the commit-messages skill, and the title and
-    the body against the pr-descriptions skill.
-    Where the session writes in an output style, the brief gives the path of the style's
-    file, and the review checks all of the text against it.
-- **No commit until the review returns,** so that the worktree stays on the PR head while
-  the subagent reads it. Where CI fails before then, diagnose the failure, and hold its fix.
-- **One verdict for each finding.** A Wrong finding goes into the decision list with its
-  reason. A Defect gets its fix. Fold a fix to a commit message with
-  `git commit --fixup=reword:<sha>`, because a plain `fixup!` commit keeps the old message.
-  Where the code changes too, use `--fixup=amend:<sha>`. No reviewer reads a commit whose
-  message or code changes after the cold review. So read the message of each such commit
-  back in full, as the commit-messages skill's "Read the body back as the reviewer" section
-  says. A Decision becomes an item of the final question, with its options and, where you
-  have one, a recommended option. Ignore the report's advice to a reviewer of another
-  person's PR, such as a verdict to approve.
-- **One push for the review fixes and the held CI fixes.** That push is the first round of
-  fixes. Wait for CI on its head, because that head is the one the user reviews. The fix loop
-  above then runs as usual. The cold review runs one round only.
-- **The report above is the final report.** It also holds the decision list. Copy it into the
-  report file, because the user can review in a later session. Where an issue's close runs
-  this file, the close adds its own items to this report.
-- **One final question, so that the user answers once.** The question lists each review
-  Decision with its options and its recommended option, and it ends: "Approve the batch, with
-  my recommendation on each Decision? Name any item to change." Where a Decision has no
-  recommendation, its item says so, and the work that depends on it waits for the user's
-  answer. Where an issue's close runs this file, the close adds its writes to this question.
+- **The PR text that the final review checked.** Open the PR with the title and body of the
+  PR text file that [final-review.md](final-review.md) drafted. Where an issue's close runs
+  this file, add the line that names the issue.
+- **The report above is the final report.** It also holds the decision list, and the verdict
+  of each finding of the final review. Copy it into the report file, because the user can
+  review in a later session. Where an issue's close runs this file, the close adds its own
+  items to this report.
+- **One final question, so that the user answers once.** The question lists each Decision of
+  the final review with its options and its recommended option, and it ends: "Approve the
+  batch, with my recommendation on each Decision? Name any item to change." Where a Decision
+  has no recommendation, its item says so, and the work that depends on it waits for the
+  user's answer. Where an issue's close runs this file, the close adds its writes to this
+  question.
   After the approval, carry out the approved option of each Decision before any other write.
   Where the option changes code, fold the fix into the commit that it belongs to. Push the
   fold, and wait for CI on the new head.

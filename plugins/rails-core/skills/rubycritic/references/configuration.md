@@ -142,3 +142,10 @@ Two things to know before you reach for it. Coverage surfaces in the HTML report
 RubyCritic dependency, so it is installed wherever RubyCritic is, but the resultset only
 exists once the project's own suite has run under SimpleCov. A missing coverage directory
 is not an error: the run completes and reports zero coverage.
+
+Read `spec/spec_helper.rb` before you run the suite for coverage. **SimpleCov reads no
+`COVERAGE` environment variable.** A search of the simplecov 1.1.0 source finds no read of
+`COVERAGE`. So `COVERAGE=true` works only where the
+project's `spec_helper.rb` reads it and starts SimpleCov. Where it does not, the suite
+passes, no `coverage/` directory appears, and RubyCritic then reports zero coverage. Use the
+gate that the project wired up. The results go to `coverage/.resultset.json`.

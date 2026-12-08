@@ -51,6 +51,10 @@ You can use them in any typical software development workflow, in any programmin
   `**Review stop:** <what you look at>`, or `**Blocking stop:** <what you decide>`. A stop
   with no label counts as a blocking stop, so a stop that the plan forgets to label is never
   skipped.
+- To give a step a review of its own when it closes, the plan puts `**Early review:** code`,
+  `docs`, or `code, docs` under the step. It marks a step that later steps build on, such as
+  a new interface or a new glossary term. Every other step waits for the one final review
+  before the push. The approval request lists each early review, so you see the cost first.
 - When `implement-issue` writes the plan in its `draft PR` mode, it does not ask for your
   approval. It stops only for the first-run question above, and for a review finding that
   only you can settle.
@@ -59,8 +63,11 @@ You can use them in any typical software development workflow, in any programmin
 
 #### Implement a plan document in one shot, or with per-step review and feedback
 
-- An agent does the work of each step, and the skill closes the step with checks, a review,
-  a plan progress update, and a commit.
+- An agent does the work of each step, and the skill closes the step with checks, your review,
+  a plan progress update, and a commit. A review agent runs at the close only where the plan
+  marks the step with an `Early review:` line. The skill writes each finding of that review
+  to a review log, with what it did about the finding, so that a finding it declined does
+  not come back in the final review.
 - It reads the `Approval mode:` line of the plan to decide whether it stops for your
   review after each step.
 - In every mode, it stops for a blocking stop, where the run cannot go on without you (such
@@ -80,9 +87,12 @@ You can use them in any typical software development workflow, in any programmin
   fixes, and a permission block (it gives you the command to run with `!`). It can also ask, once per project, whether you commit
   your plans. How often permission prompts stop the run depends on the permission mode of
   your session.
-- Before the run ends, an agent with no conversation context reviews the PR with the
-  `pr-review` skill. It also checks the commit messages and the PR's title and body against
-  their skills and your output style. The run fixes each defect that the review finds.
+- In every mode, one final review reads the whole branch before the push. An agent with no
+  conversation context runs the `pr-review` skill in local mode. Where your `CLAUDE.md` names
+  drift checks, a second agent runs them at the same time. In the `before push` and `draft PR`
+  modes, the review also checks the commit messages against their skill and your output style.
+  In the `draft PR` mode, it checks the PR's title and body too. The run fixes each defect
+  that the review finds before it pushes, so a fix needs no second push and no second CI run.
 - The run ends with one report: the PR link, the state of each check, and each decision that
   the run made in place of a stop. The report asks one question, which approves its
   recommended answer to each question that only you can settle. It saves a copy
@@ -116,6 +126,8 @@ You can use them in any typical software development workflow, in any programmin
 - If the implementation involves more detail than is appropriate to save in the issue itself
   (e.g. it needs numerous commits, involves code design decisions, etc.), it hands that work to
   `write-plan`.
+- When the work has no plan, it runs the same final review as `implement-plan` (see above)
+  before the push.
 - It uses the same configuration as `write-issue`.
 - To run an issue to a draft PR in `implement-plan`'s `draft PR` mode (see above), add
   `draft-pr` after the issue key: `/dev-workflow:implement-issue ENG-123 draft-pr`. Any
@@ -191,6 +203,9 @@ You can use them in any typical software development workflow, in any programmin
   prove each finding wrong, to minimize false findings.
 - It reviews for correctness, project conventions, test coverage, security, performance,
   deploy safety, and dependencies.
+- It also reviews design, where another installed plugin ships a skill whose name ends in
+  `-code-criteria` for a language of the diff. It loads each such skill, and applies its
+  criteria.
 - It compares its findings with the comments already on the pull request, from people and
   from bots.
 - You can ask it to draft a comment for each finding that you choose, and it never posts to
@@ -200,6 +215,9 @@ You can use them in any typical software development workflow, in any programmin
   but are not presumptuous (they do not include fully coded solutions).
 - You pass one pull request URL. It needs the `gh` CLI and a local clone, and it creates a
   temporary worktree unless you already have the PR's latest commit checked out.
+- Or you pass a base ref, such as `main` or `HEAD`, to review your own work before you push
+  it. This local mode reviews the current worktree against that base, uncommitted edits and
+  untracked files included. It reads no pull request, and it posts nothing.
 
 ### [pr-review-queue](skills/pr-review-queue/SKILL.md)
 

@@ -265,20 +265,52 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rails-generators/SKILL
   block form of `assert_file` calls `assert_nothing_raised`, which RSpec does not define.
 - **Changed: `:unprocessable_entity` to `:unprocessable_content`.**
 
-## `review-ruby-code`
+## `rubocop`
+
+Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubocop/SKILL.md`.
+
+- **Changed: the description and `when_to_use` name triggers.** Upstream's description named
+  no trigger, so the skill would almost never fire.
+- **Added: what `rubocop-rails-omakase` does.** It is the Rails 8 default and disables every
+  `Metrics` cop. Upstream did not mention it, so its `Metrics` recipes configured cops that
+  were off.
+- **Changed: the thresholds are the installed defaults, as review ceilings.** Upstream's four
+  conflicting values are gone, with its fictional "Temporarily increased from 15".
+- **Changed: plain `rubocop` is the CI gate.** Upstream's `--fail-level warning` exits 0 on a
+  convention offense, which is the severity of nearly every cop.
+- **Cut: every Bad/Good pair.** Each Security cop has one safe form that runs.
+- **Cut: the passage "Claude automatically uses this skill when users:".** The index string is
+  the only route in.
+- **Changed: the extensions guide does not tell the reader to add gems.** Three of upstream's
+  four arrive through omakase, and the fourth is reported, not added [0009](../adr/).
+- **Added: six cop names that do not resolve, on purpose.** Each one is named as absent,
+  renamed, or illustrative, for example `Naming/ClassName` and `RSpec/FilePath`. Do not
+  "correct" them to real cops, because the text then loses its point.
+
+## `ruby-code-criteria`
 
 Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL.md`.
 
 - **Kept: the Sandi Metz review inside this skill.** Upstream `ruby-rails` 0.4.0 deleted the
   separate `sandi-metz-reviewer` skill and folded part of it into this one. Do not add
   `sandi-metz-reviewer` back on a re-sync, because this skill owns its subject.
-- **Cut: the `REVIEW.md` output template and the link-validation checklist.** Both are
-  scaffolding for a slash command. This skill is preloaded into an agent that reports in
-  conversation. The one-line VS Code link format stays.
+- **Changed: the skill holds criteria, and no review workflow.** Upstream's skill is a review
+  procedure: it detects the scope, runs the analysis tools, analyzes each changed file, and
+  writes a report. We keep the criteria, which the `rails` agent preloads while it writes code
+  and a reviewer applies to a diff. The `dev-workflow:pr-review` skill owns the review
+  process. Do not bring back the workflow sections on a re-sync. That cut removes these parts:
+  - The scope detection. Upstream lists `base-branch...HEAD` only, which holds committed
+    changes and misses the change that is not committed yet. The detection that adds it is
+    in the `rubycritic` skill, its "Scoping a run" section.
+  - The tool runs. The `rubycritic` skill owns a measured run. Its "Quick Start" section
+    checks the `Gemfile` [0009](../adr/). Its `references/configuration.md`, section
+    "SimpleCov coverage", holds the `COVERAGE` fact.
+  - The report, with the `REVIEW.md` output template, the VS Code link format, and the
+    link-validation checklist. pr-review's "Citations" section owns the citation format.
+- **Changed: `description` and `when_to_use` name writing as well as review.** Upstream
+  names only a review of a diff. The `rails` agent applies the criteria while it writes.
 - **Cut: `scripts/code_reviewer.rb` and the line that ran it.** It reimplemented Reek with
   hand-written Ripper parsing and no tests. Reek runs through `rubycritic`.
-- **Changed: step 2 checks the `Gemfile` for `rubycritic` and `simplecov`** [0009](../adr/).
-  Without them the review goes on by reading. Every `rubycritic` call carries `bundle exec`.
 - **Changed: Sandi Metz's rules are four, from Ruby Rogues episode 87, and rule zero is
   added.** Upstream announced five rules and sourced them to her books. The fifth was rule 4
   split in two.
@@ -289,11 +321,6 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL
   example labelled a violation as compliant.
 - **Changed: `ActiveRecord::Migration[7.0]` to `[8.1]`, and `:unprocessable_entity` to
   `:unprocessable_content`.**
-- **Changed: step 1 reviews the files that the brief names first, and its detection adds the
-  change that is not committed yet.** Upstream lists `base-branch...HEAD` only, which holds
-  committed changes. A review that runs before the commit then reviews the earlier commits and
-  misses the change it was asked for. Do not bring back the committed-only detection on a
-  re-sync.
 
 ### `references/security-checklist.md`
 
@@ -317,28 +344,6 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL
   as written the allowlist rejects every URL. The prose claims only the rejections. Do not
   report the example as broken.
 
-## `rubocop`
-
-Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubocop/SKILL.md`.
-
-- **Changed: the description and `when_to_use` name triggers.** Upstream's description named
-  no trigger, so the skill would almost never fire.
-- **Added: what `rubocop-rails-omakase` does.** It is the Rails 8 default and disables every
-  `Metrics` cop. Upstream did not mention it, so its `Metrics` recipes configured cops that
-  were off.
-- **Changed: the thresholds are the installed defaults, as review ceilings.** Upstream's four
-  conflicting values are gone, with its fictional "Temporarily increased from 15".
-- **Changed: plain `rubocop` is the CI gate.** Upstream's `--fail-level warning` exits 0 on a
-  convention offense, which is the severity of nearly every cop.
-- **Cut: every Bad/Good pair.** Each Security cop has one safe form that runs.
-- **Cut: the passage "Claude automatically uses this skill when users:".** The index string is
-  the only route in.
-- **Changed: the extensions guide does not tell the reader to add gems.** Three of upstream's
-  four arrive through omakase, and the fourth is reported, not added [0009](../adr/).
-- **Added: six cop names that do not resolve, on purpose.** Each one is named as absent,
-  renamed, or illustrative, for example `Naming/ClassName` and `RSpec/FilePath`. Do not
-  "correct" them to real cops, because the text then loses its point.
-
 ## `rubycritic`
 
 Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubycritic/SKILL.md`.
@@ -359,6 +364,14 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubycritic/SKILL.md`.
   produces exactly the smell it names.
 - **Cut: the GitLab CI block.** This stack has no GitLab, and its `before_script:` parsed to
   `!!null`.
+- **Changed: the scope of the change that is not committed yet adds the staged edits and the
+  untracked files.** A plain `git diff --name-only` lists only the unstaged edits. Do not
+  bring it back on a re-sync, because a run then misses each staged edit and each new file.
+- **Added: the scope of a whole branch, and the `COVERAGE` fact.** "Scoping a run" lists the
+  branch, the change that is not committed yet, and each untracked file, and it names the
+  `|| echo main` trap. `references/configuration.md`, section "SimpleCov coverage", says that
+  SimpleCov reads no `COVERAGE` variable. Both came from `ruby-code-criteria` when that skill
+  lost its review workflow. Keep them on a re-sync, because no other file holds them.
 - **Changed: `description` and `when_to_use` name only the main triggers,** in about 70
   tokens together. Every session and every subagent pays for these two fields, because a
   subagent inherits the whole skill index [0001](../adr/). The `rails` agent does not
@@ -394,7 +407,7 @@ Upstream: `ThibautBaissac/rails_ai_agents`, `.claude/skills/security-audit/SKILL
   `inertia-react:inertia-rails-controllers`.
 - **Cut: the OWASP category list.** The list left with the code pairs. Do not add a 2025
   renumbering of it, because the file no longer orders itself by OWASP number. Do not add
-  SSRF or `constantize` content, because `security-checklist.md` in `review-ruby-code` owns
+  SSRF or `constantize` content, because `security-checklist.md` in `ruby-code-criteria` owns
   it. A reviewer reads that file with each diff.
 
 ## `solid-queue-setup`

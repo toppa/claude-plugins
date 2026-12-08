@@ -45,20 +45,47 @@ bundle exec rubycritic --format json --no-browser app
 
 Install only once the user agrees, then drop `bundle exec`. Adding the gem to the
 project's `Gemfile` is the project's decision, so leave that file alone. If the user
-declines, review by reading instead — see the `review-ruby-code` skill, its "Analyze each
-changed file" and "Check codebase patterns" sections. Neither needs a gem, and that skill
-says the two of them carry most of the value.
+declines, review by reading instead — see the `ruby-code-criteria` skill, its "Design,
+Rails, security, and test criteria" and "Codebase patterns" sections. Neither needs a gem.
 
 ## Scoping a run
 
-To analyze only the Ruby files you changed, check the list is non-empty first. Given
-zero path arguments RubyCritic falls back to its default paths and analyzes the whole
-project, exiting 0 with a score — so the run looks fine and measured the wrong thing:
+To analyze only the Ruby files you changed and did not commit yet, list the staged and
+unstaged edits together with each new file that git does not track. A plain `git diff`
+lists only the unstaged edits. Check that the list is non-empty first. Given zero path
+arguments RubyCritic falls back to its default paths and analyzes the whole project,
+exiting 0 with a score — so the run looks fine and measured the wrong thing:
 
 ```bash
-FILES=$(git diff --name-only --diff-filter=ACMR | grep '\.rb$')
+FILES=$({
+  git diff --name-only --diff-filter=ACMR HEAD
+  git ls-files --others --exclude-standard --full-name :/
+} | grep '\.rb$' | sort -u)
 [ -n "$FILES" ] && bundle exec rubycritic --format json --no-browser $FILES
 ```
+
+To analyze a whole branch, list three sets of files together: the commits on the branch, the
+change that is not committed yet, and each new file that git does not track. Run it all in one
+shell call, because shell state does not persist between calls:
+
+```bash
+BASE=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | cut -d/ -f2)
+BASE=${BASE:-$(git rev-parse --verify --quiet main >/dev/null && echo main || echo master)}
+FILES=$({
+  git diff --name-only --diff-filter=ACMR "$BASE...HEAD"
+  git diff --name-only --diff-filter=ACMR HEAD
+  git ls-files --others --exclude-standard --full-name :/
+} | grep '\.rb$' | sort -u)
+[ -n "$FILES" ] && bundle exec rubycritic --format json --no-browser $FILES
+```
+
+`refs/remotes/origin/HEAD` is often unset, even in a healthy clone, so the second line is the
+fallback. Do not run `git remote set-head` to set it, because that changes the user's
+clone. Keep the fallback on its own line. Do not fold it into
+`$(git symbolic-ref … | cut -d/ -f2 || echo main)`, because there the `||` binds to `cut`.
+`cut` succeeds with empty output when `git symbolic-ref` fails, so the fallback never runs.
+`BASE` is then empty, and git reads `...HEAD` as `HEAD...HEAD`: an empty diff, with exit
+status 0.
 
 ## Where the report lands
 

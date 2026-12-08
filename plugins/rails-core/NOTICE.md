@@ -23,10 +23,10 @@ licensing obligation, not a convenience.
 | `rails-8-idioms` | written here |
 | `rails-architecture` | `ThibautBaissac/rails_ai_agents` |
 | `rails-generators` | `el-feo/ai-context` |
-| `review-ruby-code` | `el-feo/ai-context` |
 | `rspec-let` | written here |
 | `rspec-models` | written here, with one rule from `el-feo/ai-context`'s `rspec` skill |
 | `rubocop` | `el-feo/ai-context` |
+| `ruby-code-criteria` | `el-feo/ai-context` |
 | `rubycritic` | `el-feo/ai-context` |
 | `security-audit` | `ThibautBaissac/rails_ai_agents` |
 | `solid-queue-setup` | `ThibautBaissac/rails_ai_agents` |

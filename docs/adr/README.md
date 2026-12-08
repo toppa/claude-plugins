@@ -26,7 +26,7 @@ points at nothing. So an ADR states the fact that the commit holds, or it cites 
 | [0008](0008-the-rails-agent-owns-app-controllers.md) | The `rails` agent owns `app/controllers`, and the `frontend` agent writes no Ruby | 2026-08-11 |
 | [0009](0009-a-skill-checks-the-gemfile-before-it-prescribes-a-non-default-gem.md) | A skill checks the `Gemfile` before it prescribes a non-default gem, and never adds one | |
 | [0010](0010-the-guides-rule-files-are-untestable-rules-and-untestable-conventions.md) | The guide's rule files are `UNTESTABLE-RULES.md` and `UNTESTABLE-CONVENTIONS.md` | 2026-10-09 |
-| [0011](0011-a-subagent-implements-each-plan-step-and-the-main-session-closes-it.md) | A subagent implements each plan step, and the main session closes it | 2026-10-11 |
+| [0011](0011-a-subagent-implements-each-plan-step-and-the-main-session-closes-it.md) | A subagent implements each plan step, and the main session closes it. [0027](0027-the-plan-marks-each-early-review-and-one-final-review-runs-before-the-push.md) narrows its decision on the reviewer | 2026-10-11 |
 | [0017](0017-an-issue-skill-keeps-tracker-facts-in-a-tracker-file-and-workspace-values-in-a-profile.md) | An issue skill keeps tracker facts in a tracker file, and workspace values in a profile | 2026-10-21 |
 | [0018](0018-the-guide-states-each-homes-purpose-and-trusts-the-agents-judgment.md) | The guide states each home's purpose, and trusts the agent's judgment. [0019](0019-the-adr-bar-tests-the-cost-of-a-reversal-and-an-open-question-waits-in-its-work.md) narrows its decision 8, [0021](0021-the-guide-ships-in-the-standing-documents-plugin-with-one-version-in-the-guide-plugin-json-and-the-tag.md) replaces its decision 11, [0023](0023-a-rules-reason-names-a-consequence-and-a-review-finding-is-not-one.md) narrows its decision 3, and [0025](0025-a-check-for-drift-reports-no-missing-entry.md) narrows its decision 6 | 2026-10-23 |
 | [0019](0019-the-adr-bar-tests-the-cost-of-a-reversal-and-an-open-question-waits-in-its-work.md) | The ADR bar tests the cost of a reversal, and an open question waits in its work | 2026-10-25 |
@@ -36,6 +36,8 @@ points at nothing. So an ADR states the fact that the commit holds, or it cites 
 | [0023](0023-a-rules-reason-names-a-consequence-and-a-review-finding-is-not-one.md) | A rule's reason names a consequence, and a review finding is not one. [0024](0024-an-entry-passes-the-bar-only-where-a-capable-reader-would-plausibly-go-wrong-without-it.md) narrows its bar, and replaces its bar for new tracked work | 2026-12-04 |
 | [0024](0024-an-entry-passes-the-bar-only-where-a-capable-reader-would-plausibly-go-wrong-without-it.md) | An entry passes the bar only where a capable reader would plausibly go wrong without it | 2026-12-04 |
 | [0025](0025-a-check-for-drift-reports-no-missing-entry.md) | A check for drift reports no missing entry | 2026-12-04 |
+| [0026](0026-pr-review-owns-the-review-and-a-code-criteria-skill-supplies-the-knowledge.md) | `pr-review` owns the review, and a `-code-criteria` skill supplies the knowledge | 2026-12-08 |
+| [0027](0027-the-plan-marks-each-early-review-and-one-final-review-runs-before-the-push.md) | The plan marks each early review, and one final review runs before the push | 2026-12-08 |
 
 An empty date means the record never gave one.
 
