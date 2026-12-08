@@ -50,12 +50,17 @@ Rails, security, and test criteria" and "Codebase patterns" sections. Neither ne
 
 ## Scoping a run
 
-To analyze only the Ruby files you changed, check the list is non-empty first. Given
-zero path arguments RubyCritic falls back to its default paths and analyzes the whole
-project, exiting 0 with a score — so the run looks fine and measured the wrong thing:
+To analyze only the Ruby files you changed and did not commit yet, list the staged and
+unstaged edits together with each new file that git does not track. A plain `git diff`
+lists only the unstaged edits. Check that the list is non-empty first. Given zero path
+arguments RubyCritic falls back to its default paths and analyzes the whole project,
+exiting 0 with a score — so the run looks fine and measured the wrong thing:
 
 ```bash
-FILES=$(git diff --name-only --diff-filter=ACMR | grep '\.rb$')
+FILES=$({
+  git diff --name-only --diff-filter=ACMR HEAD
+  git ls-files --others --exclude-standard --full-name :/
+} | grep '\.rb$' | sort -u)
 [ -n "$FILES" ] && bundle exec rubycritic --format json --no-browser $FILES
 ```
 

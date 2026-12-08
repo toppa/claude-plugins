@@ -364,6 +364,9 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubycritic/SKILL.md`.
   produces exactly the smell it names.
 - **Cut: the GitLab CI block.** This stack has no GitLab, and its `before_script:` parsed to
   `!!null`.
+- **Changed: the scope of the change that is not committed yet adds the staged edits and the
+  untracked files.** A plain `git diff --name-only` lists only the unstaged edits. Do not
+  bring it back on a re-sync, because a run then misses each staged edit and each new file.
 - **Added: the scope of a whole branch, and the `COVERAGE` fact.** "Scoping a run" lists the
   branch, the change that is not committed yet, and each untracked file, and it names the
   `|| echo main` trap. `references/configuration.md`, section "SimpleCov coverage", says that
