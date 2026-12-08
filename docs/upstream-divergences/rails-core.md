@@ -294,13 +294,23 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL
 - **Kept: the Sandi Metz review inside this skill.** Upstream `ruby-rails` 0.4.0 deleted the
   separate `sandi-metz-reviewer` skill and folded part of it into this one. Do not add
   `sandi-metz-reviewer` back on a re-sync, because this skill owns its subject.
-- **Cut: the `REVIEW.md` output template and the link-validation checklist.** Both are
-  scaffolding for a slash command. This skill is preloaded into an agent that reports in
-  conversation. The one-line VS Code link format stays.
+- **Changed: the skill holds criteria, and no review workflow.** Upstream's skill is a review
+  procedure: it detects the scope, runs the analysis tools, analyzes each changed file, and
+  writes a report. We keep the criteria, which the `rails` agent preloads while it writes code
+  and a reviewer applies to a diff. The `dev-workflow:pr-review` skill owns the review
+  process. Do not bring back the workflow sections on a re-sync. That cut removes these parts:
+  - The scope detection. Upstream lists `base-branch...HEAD` only, which holds committed
+    changes and misses the change that is not committed yet. The detection that adds it is
+    in the `rubycritic` skill, its "Scoping a run" section.
+  - The tool runs. The `rubycritic` skill owns a measured run. Its "Quick Start" section
+    checks the `Gemfile` [0009](../adr/). Its `references/configuration.md`, section
+    "SimpleCov coverage", holds the `COVERAGE` fact.
+  - The report, with the `REVIEW.md` output template, the VS Code link format, and the
+    link-validation checklist. pr-review's "Citations" section owns the citation format.
+- **Changed: `description` and `when_to_use` name writing as well as review.** Upstream
+  names only a review of a diff. The `rails` agent applies the criteria while it writes.
 - **Cut: `scripts/code_reviewer.rb` and the line that ran it.** It reimplemented Reek with
   hand-written Ripper parsing and no tests. Reek runs through `rubycritic`.
-- **Changed: step 2 checks the `Gemfile` for `rubycritic` and `simplecov`** [0009](../adr/).
-  Without them the review goes on by reading. Every `rubycritic` call carries `bundle exec`.
 - **Changed: Sandi Metz's rules are four, from Ruby Rogues episode 87, and rule zero is
   added.** Upstream announced five rules and sourced them to her books. The fifth was rule 4
   split in two.
@@ -311,11 +321,6 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL
   example labelled a violation as compliant.
 - **Changed: `ActiveRecord::Migration[7.0]` to `[8.1]`, and `:unprocessable_entity` to
   `:unprocessable_content`.**
-- **Changed: step 1 reviews the files that the brief names first, and its detection adds the
-  change that is not committed yet.** Upstream lists `base-branch...HEAD` only, which holds
-  committed changes. A review that runs before the commit then reviews the earlier commits and
-  misses the change it was asked for. Do not bring back the committed-only detection on a
-  re-sync.
 
 ### `references/security-checklist.md`
 
@@ -359,6 +364,11 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubycritic/SKILL.md`.
   produces exactly the smell it names.
 - **Cut: the GitLab CI block.** This stack has no GitLab, and its `before_script:` parsed to
   `!!null`.
+- **Added: the scope of a whole branch, and the `COVERAGE` fact.** "Scoping a run" lists the
+  branch, the change that is not committed yet, and each untracked file, and it names the
+  `|| echo main` trap. `references/configuration.md`, section "SimpleCov coverage", says that
+  SimpleCov reads no `COVERAGE` variable. Both came from `ruby-code-criteria` when that skill
+  lost its review workflow. Keep them on a re-sync, because no other file holds them.
 - **Changed: `description` and `when_to_use` name only the main triggers,** in about 70
   tokens together. Every session and every subagent pays for these two fields, because a
   subagent inherits the whole skill index [0001](../adr/). The `rails` agent does not

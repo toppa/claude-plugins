@@ -227,7 +227,7 @@ def skippable_target?(target)
     # `gem ["'](rubycritic|simplecov)["']`, or a `<name>` placeholder.
     target.match?(/[|<>*?$"']/) ||
     # A target with neither a separator nor an extension is a placeholder, not a
-    # path — `vscode-links.md` writes `[here](…)` to contrast link text.
+    # path.
     (!target.include?("/") && !target.match?(/\.[A-Za-z0-9]{1,5}\z/))
 end
 

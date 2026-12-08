@@ -23,8 +23,8 @@ project's `Gemfile` alone either way — adding a gem to a shared project is the
 decision, not this analysis's.
 
 Where a `gem install` is not wanted, review by reading instead: the `ruby-code-criteria`
-skill, its "Analyze each changed file" and "Check codebase patterns" sections. Neither
-needs a gem, and that skill says the two of them carry most of the value.
+skill, its "Design, Rails, security, and test criteria" and "Codebase patterns" sections.
+Neither needs a gem.
 
 ## Permission errors on `gem install`
 

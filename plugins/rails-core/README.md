@@ -39,7 +39,7 @@ The plugin does not cover:
 - **[rspec-let](skills/rspec-let/SKILL.md)**: Decide what goes in `let`, `let!`, `subject`, or `before` when you write or edit an RSpec spec.
 - **[rspec-models](skills/rspec-models/SKILL.md)**: Write a model spec, and decide which kind of spec a behavior belongs in.
 - **[rubocop](skills/rubocop/SKILL.md)**: Run RuboCop, read an offense, and change `.rubocop.yml` or `.rubocop_todo.yml`.
-- **[ruby-code-criteria](skills/ruby-code-criteria/SKILL.md)**: Review a Ruby diff or a pull request for design problems, code smells, security sinks, and test coverage.
+- **[ruby-code-criteria](skills/ruby-code-criteria/SKILL.md)**: The criteria for Ruby code that you write or review: design rules, code smells, Rails patterns, security sinks, and test coverage.
 - **[rubycritic](skills/rubycritic/SKILL.md)**: A measured score for code smells, complexity, and duplication, for example before and after a refactor.
 - **[security-audit](skills/security-audit/SKILL.md)**: A security audit of the whole application against the OWASP Top 10, with ranked findings.
 - **[solid-queue-setup](skills/solid-queue-setup/SKILL.md)**: Configure Solid Queue, find out why a job does not run or retry, and move from Sidekiq.
