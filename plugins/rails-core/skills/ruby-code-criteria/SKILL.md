@@ -1,5 +1,5 @@
 ---
-name: review-ruby-code
+name: ruby-code-criteria
 description: Review Ruby and Rails code by reading a diff — Sandi Metz's four rules, SOLID, the code smells you find by reading, the Rails pattern to expect for each anti-pattern, per-diff security sinks, and test coverage.
 when_to_use: >-
   Use when reviewing Ruby or Rails code — a diff, a branch, or a pull request — when

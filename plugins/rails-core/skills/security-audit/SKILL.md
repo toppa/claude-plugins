@@ -81,7 +81,7 @@ check what the project already uses before introducing one, and be consistent.
 
 - **A scanner's invocation and exit status** — the `brakeman` skill.
 - **Per-diff Ruby sinks** (command injection, unsafe reflection from `params`, path traversal, open
-  redirect, SSRF, and five more) — `security-checklist.md` in the `review-ruby-code` skill, which
+  redirect, SSRF, and five more) — `security-checklist.md` in the `ruby-code-criteria` skill, which
   states the safe form and a grep pattern for each of its ten sink classes.
 - **Deserialization** — the `brakeman` skill. Its `Deserialize` check runs **by default** and covers
   `Marshal.load`, `YAML.load` and `CSV.load`, in the table in "Warning types that apply to any Rails

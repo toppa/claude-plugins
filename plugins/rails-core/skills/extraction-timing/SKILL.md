@@ -147,4 +147,4 @@ on every loaded row, and why a destroy guard is the callback worth keeping — r
 ## Related skills
 
 - `rails-architecture` — which layer owns which responsibility, and what belongs in each.
-- `review-ruby-code` — SOLID, Sandi Metz rules, and code smells, with reference files.
+- `ruby-code-criteria` — SOLID, Sandi Metz rules, and code smells, with reference files.

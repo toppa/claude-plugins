@@ -15,7 +15,7 @@ headings you would guess. `Basic Auth` not "Basic Authentication",
 
 The remediation for a warning is not here. The `security-audit` skill owns the
 audit procedure and severity ranking, in its "Audit process" section, and the
-`review-ruby-code` skill owns the per-diff catalogue of Ruby sinks and their
+`ruby-code-criteria` skill owns the per-diff catalogue of Ruby sinks and their
 safe forms in `security-checklist.md`, which states the safe form and a grep
 pattern for each of its ten sink classes.
 

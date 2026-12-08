@@ -45,7 +45,7 @@ bundle exec rubycritic --format json --no-browser app
 
 Install only once the user agrees, then drop `bundle exec`. Adding the gem to the
 project's `Gemfile` is the project's decision, so leave that file alone. If the user
-declines, review by reading instead — see the `review-ruby-code` skill, its "Analyze each
+declines, review by reading instead — see the `ruby-code-criteria` skill, its "Analyze each
 changed file" and "Check codebase patterns" sections. Neither needs a gem, and that skill
 says the two of them carry most of the value.
 

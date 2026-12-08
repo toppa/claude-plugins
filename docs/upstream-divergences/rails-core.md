@@ -265,7 +265,29 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rails-generators/SKILL
   block form of `assert_file` calls `assert_nothing_raised`, which RSpec does not define.
 - **Changed: `:unprocessable_entity` to `:unprocessable_content`.**
 
-## `review-ruby-code`
+## `rubocop`
+
+Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubocop/SKILL.md`.
+
+- **Changed: the description and `when_to_use` name triggers.** Upstream's description named
+  no trigger, so the skill would almost never fire.
+- **Added: what `rubocop-rails-omakase` does.** It is the Rails 8 default and disables every
+  `Metrics` cop. Upstream did not mention it, so its `Metrics` recipes configured cops that
+  were off.
+- **Changed: the thresholds are the installed defaults, as review ceilings.** Upstream's four
+  conflicting values are gone, with its fictional "Temporarily increased from 15".
+- **Changed: plain `rubocop` is the CI gate.** Upstream's `--fail-level warning` exits 0 on a
+  convention offense, which is the severity of nearly every cop.
+- **Cut: every Bad/Good pair.** Each Security cop has one safe form that runs.
+- **Cut: the passage "Claude automatically uses this skill when users:".** The index string is
+  the only route in.
+- **Changed: the extensions guide does not tell the reader to add gems.** Three of upstream's
+  four arrive through omakase, and the fourth is reported, not added [0009](../adr/).
+- **Added: six cop names that do not resolve, on purpose.** Each one is named as absent,
+  renamed, or illustrative, for example `Naming/ClassName` and `RSpec/FilePath`. Do not
+  "correct" them to real cops, because the text then loses its point.
+
+## `ruby-code-criteria`
 
 Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL.md`.
 
@@ -316,28 +338,6 @@ Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/review-ruby-code/SKILL
 - **Kept: the placeholder host `api.example.com` in the SSRF example.** It does not resolve, so
   as written the allowlist rejects every URL. The prose claims only the rejections. Do not
   report the example as broken.
-
-## `rubocop`
-
-Upstream: `el-feo/ai-context`, `plugins/ruby-rails/skills/rubocop/SKILL.md`.
-
-- **Changed: the description and `when_to_use` name triggers.** Upstream's description named
-  no trigger, so the skill would almost never fire.
-- **Added: what `rubocop-rails-omakase` does.** It is the Rails 8 default and disables every
-  `Metrics` cop. Upstream did not mention it, so its `Metrics` recipes configured cops that
-  were off.
-- **Changed: the thresholds are the installed defaults, as review ceilings.** Upstream's four
-  conflicting values are gone, with its fictional "Temporarily increased from 15".
-- **Changed: plain `rubocop` is the CI gate.** Upstream's `--fail-level warning` exits 0 on a
-  convention offense, which is the severity of nearly every cop.
-- **Cut: every Bad/Good pair.** Each Security cop has one safe form that runs.
-- **Cut: the passage "Claude automatically uses this skill when users:".** The index string is
-  the only route in.
-- **Changed: the extensions guide does not tell the reader to add gems.** Three of upstream's
-  four arrive through omakase, and the fourth is reported, not added [0009](../adr/).
-- **Added: six cop names that do not resolve, on purpose.** Each one is named as absent,
-  renamed, or illustrative, for example `Naming/ClassName` and `RSpec/FilePath`. Do not
-  "correct" them to real cops, because the text then loses its point.
 
 ## `rubycritic`
 
@@ -394,7 +394,7 @@ Upstream: `ThibautBaissac/rails_ai_agents`, `.claude/skills/security-audit/SKILL
   `inertia-react:inertia-rails-controllers`.
 - **Cut: the OWASP category list.** The list left with the code pairs. Do not add a 2025
   renumbering of it, because the file no longer orders itself by OWASP number. Do not add
-  SSRF or `constantize` content, because `security-checklist.md` in `review-ruby-code` owns
+  SSRF or `constantize` content, because `security-checklist.md` in `ruby-code-criteria` owns
   it. A reviewer reads that file with each diff.
 
 ## `solid-queue-setup`

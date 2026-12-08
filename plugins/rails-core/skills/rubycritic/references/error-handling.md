@@ -22,7 +22,7 @@ user agrees. It needs no Gemfile change, because RubyCritic only parses source. 
 project's `Gemfile` alone either way — adding a gem to a shared project is the project's
 decision, not this analysis's.
 
-Where a `gem install` is not wanted, review by reading instead: the `review-ruby-code`
+Where a `gem install` is not wanted, review by reading instead: the `ruby-code-criteria`
 skill, its "Analyze each changed file" and "Check codebase patterns" sections. Neither
 needs a gem, and that skill says the two of them carry most of the value.
 

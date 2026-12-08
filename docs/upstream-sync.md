@@ -55,8 +55,8 @@ Read the skill's section in `docs/upstream-divergences/<plugin>.md` first. Do no
 diff mechanically, because each of these risks is real in this repository:
 
 - **Upstream deletes things we depend on.** `ruby-rails` 0.4.0 deleted the
-  `sandi-metz-reviewer` skill and folded part of it into `review-ruby-code`. A blind re-sync
-  removes content that we chose on purpose.
+  `sandi-metz-reviewer` skill and folded part of it into the skill that we ship as
+  `ruby-code-criteria`. A blind re-sync removes content that we chose on purpose.
 - **Upstream fixes by deletion, and not by correction.** Six of the eight factual errors in
   `ruby-rails` 0.1.1 are gone in 0.4.0, and each went with the section that held it. A diff
   that only removes lines is not always an improvement for us.
