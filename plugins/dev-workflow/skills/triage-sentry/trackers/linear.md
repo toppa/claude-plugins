@@ -282,6 +282,13 @@ between two runs. A mismatch that closes outside the window is lost for good.
    mixed both forms returned a 400 error, and one `issue.id:` list returned all 21 of its
    issues.
 
+   **A short id that Sentry cannot resolve, such as the id of a merged or a deleted issue,
+   fails the whole `issue:` list with a 400 error.** A numeric list skips such an id and
+   returns the others. Where a short-id list fails, split it until the bad id stands alone.
+   Read that id as a missing id, as the next paragraph says. Measured 2026-12-08: a live id
+   beside an unknown id returned a 400 error, and one run spent about 25 searches to find
+   merged and deleted ids this way.
+
    An issue quiet for more than 90 days does not appear. Read each missing id with
    `get_sentry_resource`, with `resourceType: "issue"` and the id in either form as
    `resourceId`. Where the result names a project outside the scope, drop the id. Measured
