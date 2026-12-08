@@ -20,8 +20,9 @@ The plugin does not cover these subjects:
 ## Notes
 
 - 🎯 The plugin targets Rails 8.1 with `inertia_rails` 3 and React 19.
-- 👯 The skills in this plugin all started in public skill packs, and I edited them for correctness
-  and agent readability. [`NOTICE.md`](NOTICE.md) names the sources.
+- 👯 All but one of the skills in this plugin started in public skill packs, and I edited them
+  for correctness and agent readability. [`NOTICE.md`](NOTICE.md) names the sources. I wrote
+  `inertia-react-code-criteria` here.
 - 🤖 I write and maintain my skills using
   [Matt Pocock's writing-for-agents skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)
   so they are optimized for agent understanding.
@@ -46,6 +47,10 @@ The plugin does not cover these subjects:
   actions that render Inertia pages.
 - **[inertia-rails-typescript](skills/inertia-rails-typescript/SKILL.md)**: types for shared
   props, flash, errors, page props, and fixing TypeScript errors in Inertia components.
+- **[inertia-react-code-criteria](skills/inertia-react-code-criteria/SKILL.md)**: the
+  criteria for a review of Inertia and React code: the rules of three other skills that a
+  review applies, and a check that a controller action sends the props its page expects.
+  The `pr-review` skill of the `dev-workflow` plugin loads it for a diff that holds this code.
 - **[react-composition](skills/react-composition/SKILL.md)**: solutions for components that
   collect boolean props or modes, props that pass through components that do not use them,
   etc.

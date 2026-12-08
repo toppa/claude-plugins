@@ -13,6 +13,7 @@ allowed-tools:
   - Glob
   - WebFetch
   - AskUserQuestion
+  - Skill
 metadata:
   upstream_repo: none
   origin: >-
@@ -233,6 +234,15 @@ For a dependency bump, read the upstream changelog for minor and major version c
 
 Work the closed list in [Criteria](#criteria). Every finding you keep carries one of those prefixes.
 
+**Load each criteria skill that matches the diff, before you weigh a file.** A criteria
+skill is a skill whose name ends in `-code-criteria`. Find each one in the skill index
+whose `description` or `when_to_use` names a language or a framework of a changed file.
+Invoke each one with the Skill tool. A criteria skill fills the **design** criterion for
+the files that it covers. Its security content applies under **security**, and its
+performance content applies under **performance**. A file that no criteria skill covers
+gets no design criterion. Do not load a skill as a criteria skill only because its index
+entry names a review, because many skills that build code also name a review.
+
 This review only reads. Run no formatters, linters, typecheckers, or tests.
 
 A formatter rewrites the files you are about to cite. On a found `<review-dir>`, those
@@ -255,7 +265,7 @@ Three kinds of claim are checkable by definition:
   tokens of the pattern, as in `rg -U 'find_by\(\s*id:'`. The `-U` flag alone
   changes nothing for a pattern with no `\s` or `\n` in it.
 
-**Done when:** every file in `<in-scope>` has been read in `<review-dir>` and weighed against all seven criteria — not merely the files where something caught your eye. Every checkable claim in every finding carries its check.
+**Done when:** every file in `<in-scope>` has been read in `<review-dir>` and weighed against each criterion in the list — the seven general criteria, and design where a criteria skill covers the file — not merely the files where something caught your eye. Every checkable claim in every finding carries its check.
 
 ## Step 5 — Steelman every finding but a nit
 
@@ -419,6 +429,7 @@ A closed list. Every finding takes one of these as its prefix:
 - **performance** — N+1s, unindexed queries, work that belongs in a background job
 - **deploy safety** — migrations, backfills, live sessions, feature flags, rollback, and the order in which this change ships relative to another change
 - **dependencies** — version bumps and the behavioural changes in their changelogs
+- **design** — the criteria of each criteria skill that Step 4 loaded, for the files that the skill covers
 
 ## Citations
 

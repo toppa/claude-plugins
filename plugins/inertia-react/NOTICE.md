@@ -22,6 +22,7 @@ not a convenience.
 | `inertia-rails-ssr` | `cole-robertson/inertia-rails-skills` |
 | `inertia-rails-testing` | `inertia-rails/skills` |
 | `inertia-rails-typescript` | `inertia-rails/skills`, with one row from its `inertia-rails-setup` skill |
+| `inertia-react-code-criteria` | written here |
 | `react-composition` | `vercel-labs/agent-skills` |
 | `react-performance` | `vercel-labs/agent-skills` |
 

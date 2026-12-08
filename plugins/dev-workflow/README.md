@@ -191,6 +191,9 @@ You can use them in any typical software development workflow, in any programmin
   prove each finding wrong, to minimize false findings.
 - It reviews for correctness, project conventions, test coverage, security, performance,
   deploy safety, and dependencies.
+- It also reviews design, where another installed plugin ships a skill whose name ends in
+  `-code-criteria` for a language of the diff. It loads each such skill, and applies its
+  criteria.
 - It compares its findings with the comments already on the pull request, from people and
   from bots.
 - You can ask it to draft a comment for each finding that you choose, and it never posts to

@@ -36,6 +36,7 @@ points at nothing. So an ADR states the fact that the commit holds, or it cites 
 | [0023](0023-a-rules-reason-names-a-consequence-and-a-review-finding-is-not-one.md) | A rule's reason names a consequence, and a review finding is not one. [0024](0024-an-entry-passes-the-bar-only-where-a-capable-reader-would-plausibly-go-wrong-without-it.md) narrows its bar, and replaces its bar for new tracked work | 2026-12-04 |
 | [0024](0024-an-entry-passes-the-bar-only-where-a-capable-reader-would-plausibly-go-wrong-without-it.md) | An entry passes the bar only where a capable reader would plausibly go wrong without it | 2026-12-04 |
 | [0025](0025-a-check-for-drift-reports-no-missing-entry.md) | A check for drift reports no missing entry | 2026-12-04 |
+| [0026](0026-pr-review-owns-the-review-and-a-code-criteria-skill-supplies-the-knowledge.md) | `pr-review` owns the review, and a `-code-criteria` skill supplies the knowledge | 2026-12-08 |
 
 An empty date means the record never gave one.
 
