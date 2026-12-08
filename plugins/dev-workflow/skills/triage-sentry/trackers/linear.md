@@ -229,10 +229,19 @@ The integration syncs a Linear Done to a Sentry resolved, and no other Linear st
 each run compares the two systems. It fixes a mismatch that has one correct answer, and
 it reports a mismatch that needs a person.
 
-**The set.** Take two kinds of tracker map row:
+**The set covers the Sentry issues of the projects in scope only, because the team of each
+other project fixes its own mismatches.** Take two kinds of tracker map row:
 
-- A row whose description names a Sentry id.
 - A row that carries the product label of a project in scope.
+- A row of another product whose description names a short id of a project in scope. A
+  short id starts with the slug of its project in upper case, such as `CHECKOUT-7` for
+  `checkout`. Measured 2026-12-08 on four projects.
+
+Measured 2026-12-08: the label in `tracker.labels` covered the whole tracker workspace. A
+set that took every row with a Sentry id held 182 rows of other products. Those rows cost
+most of 149 `search_issues` calls and 119 `get_issue_activity` calls. One of them named an
+issue of a project in scope, by its short id. None of their numeric ids belonged to a
+project in scope.
 
 Of those rows, keep two groups:
 
@@ -246,8 +255,8 @@ most links, and the attachment holds them. Measured 2026-12-07: of the 39 rows i
 with a product label in scope, 5 named a Sentry id in the listed description. One open row
 named none, and only its attachment showed the link that moved it from Done back to
 Triage. So expect about 40 calls. One of the 39 rows belonged to another team, so the read
-follows the product label, and not `tracker.team`. A row of another product keeps the ids
-of its description only, because its errors belong to projects outside the run.
+follows the product label, and not `tracker.team`. A row of another product keeps only the
+short ids of projects in scope from its description.
 
 After this read, drop each row that still names no Sentry id, because the run has no Sentry
 issue to compare it with.
