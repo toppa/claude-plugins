@@ -259,8 +259,9 @@ The run then changes at four points:
   needs", in `references/configuration.md`.
 - **An `issue:` filter overrides the `is:unresolved` default of `search_issues`.**
   Measured 2026-09-30: `issue:STOREFRONT-D` returned the issue while it was archived, and
-  again after it was resolved. So an empty result for an `issue:` query is a real
-  negative, inside the `period` of the call.
+  again after it was resolved. So an empty result for an `issue:` query that names the
+  project is a real negative, inside the `period` of the call. A query with no project
+  skips some projects of the organization, and it reports no error.
 
 ## The notes are living documents
 
