@@ -63,8 +63,11 @@ You can use them in any typical software development workflow, in any programmin
 
 #### Implement a plan document in one shot, or with per-step review and feedback
 
-- An agent does the work of each step, and the skill closes the step with checks, a review,
-  a plan progress update, and a commit.
+- An agent does the work of each step, and the skill closes the step with checks, your review,
+  a plan progress update, and a commit. A review agent runs at the close only where the plan
+  marks the step with an `Early review:` line. The skill writes each finding of that review
+  to a review log, with what it did about the finding, so that a finding it declined does
+  not come back in the final review.
 - It reads the `Approval mode:` line of the plan to decide whether it stops for your
   review after each step.
 - In every mode, it stops for a blocking stop, where the run cannot go on without you (such

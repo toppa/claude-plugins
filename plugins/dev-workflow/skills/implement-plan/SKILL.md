@@ -117,13 +117,25 @@ code to commit.
 
 1. **Run the checks.** Run the tests and the linters over the changed files. The project's
    CLAUDE.md names the commands.
-2. **Ask for a review.** Where the project's CLAUDE.md routes a change to a reviewer, send
-   the changed files there first, and act on the report before you ask the user. Where
-   CLAUDE.md routes none, skip that. Ask the user to review the code. Name where the code
-   departed from the plan. Wait for them to confirm that the review is finished and the code
-   is approved. Until they confirm, leave the plan unchanged and draft no commit message.
-   The review by the user is a review stop, so under `before push`, skip it. Go on to step 3
-   after the checks pass and you act on any report from the reviewer.
+2. **Ask for a review.** Where the step carries an `**Early review:**` line, run each review
+   that it names, and act on each report before you ask the user:
+   - `code` starts a subagent that runs the pr-review skill in local mode, with the base
+     `HEAD`. The step's commit comes at step 5, so the step's change is still the uncommitted
+     change. The subagent reads [the pr-review skill](../pr-review/SKILL.md) by path, because
+     only the user can invoke that skill. Where the run works in a worktree, the brief names
+     that directory, because a subagent's shell starts in the main checkout.
+   - `docs` starts a subagent that runs the drift checks that the project's CLAUDE.md names,
+     on the same diff, in the same directory. Where CLAUDE.md names no drift check, skip it.
+
+   Where the line names both, start the two subagents at the same time. Where the step
+   carries no line, start no review agent. The final review in "After the final step" covers
+   that step, with the rest of the branch, before the push.
+
+   Ask the user to review the code. Name where the code departed from the plan. Wait for them
+   to confirm that the review is finished and the code is approved. Until they confirm, leave
+   the plan unchanged and draft no commit message. The review by the user is a review stop,
+   so under `before push`, skip it. Go on to step 3 after the checks pass and you act on each
+   early review.
 
    The main session makes a fix that adds little to its context, such as a fix whose exact
    text a review wrote, or a change of a few lines of prose. A new agent of the kind that
@@ -135,10 +147,23 @@ code to commit.
    Run the checks again after each fix. Do not send the fixes to a second review by default,
    because a second review reads the whole change again. The first review already named each
    problem and its fix. Read the diff of the fixes against the findings you acted on instead.
-   Send the fixes to a new agent of the reviewer's kind only where a fix is large. A new or
+   Send the fixes to a new early review of the same kind only where a fix is large. A new or
    rewritten method is a large fix. Also send them where a fix changes behavior that the first
    review did not see. Where a problem remains after two rounds of fixes, make a blocking stop,
    and ask the user. **Two is a house heuristic with no external source.**
+
+   **Write each early review into the review log** after you act on it. A commit message
+   keeps only the fixes, so the log is the only record of a declined finding. The final review
+   reads the log, and a finding declined or deferred here comes back only with new evidence.
+   The file's name is the issue's key, or else the plan's file name without `.md`, followed by
+   `-review-log.md`. Put it in the main worktree's `tmp/` where git ignores that directory,
+   or else in `~/tmp/`. That is the place of the `draft PR` run report, so a restarted run
+   finds the log the same way. Write one section for each early review: its kind, `code` or
+   `docs`, the step, the base, and each finding as the review reported it. Give each finding
+   its outcome:
+   - Fixed in `<sha>`. The fix goes into this step's commit, so add that SHA after step 5.
+   - Declined, with the reason.
+   - Deferred, with the place where it went.
 3. **Update the plan document.** Mark the step ✅. Where the implementation departed from
    the plan, edit the step to match what you built. Edit every later step the departure
    changes. The plan holds no historical record.
