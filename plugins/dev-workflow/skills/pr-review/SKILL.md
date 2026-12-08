@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review one pull request from its URL and produce a triaged report.
+description: Review one pull request from its URL, or local work from a base ref before the push, and produce a triaged report.
 disable-model-invocation: true
 allowed-tools:
   - Bash(gh pr view:*)
@@ -22,13 +22,42 @@ metadata:
   synced: 2026-10-25
 ---
 
-# Review one PR
+# Review one PR, or local work before the push
 
-Input is exactly one PR URL. Without one, ask for it before anything else.
+Input is exactly one PR URL or one base ref. Without one, ask for it before anything else.
+
+A base ref starts the **local mode**, which reviews work that is not pushed yet. In local
+mode, the working tree is always the head, so the change includes each uncommitted edit.
+`<base>` is the merge base of the head and the ref that the user names, which
+`git merge-base HEAD <ref>` returns. Where the ref is `HEAD` or an ancestor of it, that is
+the ref itself. Where the ref is a branch that moved on, such as the default branch, the
+merge base keeps the branch's newer commits out of the diff. A caller can also name the
+issue that the work implements, and give two files:
+
+- A **PR text file**, which holds the drafted PR title and body.
+- A **review log**, which holds the findings of earlier reviews of this work. Each entry
+  names the review that raised it, the plan step that the review covered, and its outcome:
+  fixed, declined with a reason, or deferred.
 
 The report is the deliverable. Post to the PR only on the user's request: a comment, a reply, a review, or an approval. Post exactly what the request names, on the PR it names. Each PR needs its own request, because an approval of one PR says nothing about the next. The user decides when to post, so a report or a draft ends without an offer to post. Asked to draft a comment, print it in chat.
 
 ## Step 1 — Put the review on the PR head
+
+**In local mode, find `<review-dir>` in place.** `<review-dir>` is the directory that the
+caller names, or else the current worktree, which `git rev-parse --show-toplevel` names.
+You always **find** it, and never build it. A dirty working tree is the change itself in local mode, so condition 3 of **Build** below
+does not apply. Local mode has no PR, so skip the gathering of the PR, the search
+for the clone, and the checks to find or build below. The two paragraphs above this step's
+**Done when** still apply. Read the change with these two commands:
+
+```bash
+git -C <review-dir> diff <base>
+git -C <review-dir> status --porcelain --untracked-files=all
+```
+
+`git diff` leaves out an untracked file, so read in full each file whose status line starts
+with `??`. Where the caller gives a PR text file, read it. Where the caller gives a review
+log, read it.
 
 Parse `<owner>`, `<repo>`, and `<num>` from the URL.
 
@@ -127,13 +156,16 @@ The diff tells you what changed; `<review-dir>` tells you what surrounds it. Eve
 
 Name `<review-dir>` to the user, and say whether you found it or built it. They then know where to open a file themselves.
 
-**Done when:** `<review-dir>` sits at the PR head, you told the user where it is and whether you found it, and you hold the diff, the PR metadata, and the inline comments.
+**Done when:** `<review-dir>` sits at the PR head, you told the user where it is and whether you found it, and you hold the diff, the PR metadata, and the inline comments. In local mode, you hold the diff, each untracked file, and each file that the caller gave.
 
 ## Step 2 — Settle the review's scope
 
 A repository can assign part of itself to another team. Where the diff touches code
 another team owns, the user is often on the PR for the rest of it only. Settle the
 scope before the review starts.
+
+In local mode, the scope is the whole diff and each untracked file, with no question,
+because the work is the user's own. Go to Step 3.
 
 **Read the owners file.** GitHub reads it from `.github/CODEOWNERS`, from `CODEOWNERS`,
 or from `docs/CODEOWNERS`. Read it in `<review-dir>`. Where the repository has none, the
@@ -189,6 +221,9 @@ team boundary.
 ## Step 3 — Establish what the change is
 
 Derive this from the diff and the code in `<review-dir>`, not from the PR description. Where the description misstates what the diff does, that gap is itself a finding.
+
+In local mode, the PR text file takes the place of the PR description, where the caller
+gives one.
 
 For a dependency bump, read the upstream changelog for minor and major version changes and summarise the behavioural differences. Skip the changelog on patch-only bumps.
 
@@ -258,6 +293,10 @@ Build the strongest case that the code is **correct**:
    passes, and nobody reads the order at that moment.
    `gh pr view <url> --json autoMergeRequest` returns a value other than `null` when
    auto-merge is on.
+   In local mode, no PR exists, so skip each call that reads a PR. Read the PR text file and
+   the issue that the caller names, where they exist, and read the issue's blocking
+   relations as this point says. For a GitHub issue, take `<owner>` and `<repo>` from the
+   issue's URL.
 
 Then name the failing scenario: `<how the state arises> → <wrong outcome>`. "This looks unsafe" is not a scenario; "an account with two active subscriptions is returned twice, so the renewal job charges it twice" is.
 
@@ -318,11 +357,19 @@ one of three values:
 Where the comment is inline, its line is the finding's anchor, because a reply belongs
 in that thread.
 
+In local mode, each entry of the review log takes the place of a comment. The **Raised
+by** line names the review that raised the entry and its plan step, in place of an author
+and a URL. A finding whose logged outcome is "declined" or "deferred" returns only where
+the code gives it new evidence. The finding then names that evidence in its **Adds** line.
+Without new evidence, leave the finding out of the report, because the **Existing discussion** section
+already lists the entry.
+
 **Done when:** every finding in code went through the seven points, every finding
 in prose went through the procedure above, every 🔴 names a concrete failing
 scenario, and the concerns you raised and dropped appear under 🟢, up to the cap the
-[Report](#report) sets. Every finding was compared with every comment from Step 1, and
-each overlapping finding carries its **Raised by** and **Adds** lines.
+[Report](#report) sets. Every finding was compared with every comment from Step 1, or in
+local mode with every entry of the review log, and each overlapping finding carries its
+**Raised by** and **Adds** lines.
 
 ## Step 6 — Deliver
 
@@ -331,6 +378,8 @@ Write the report to the file path you were given. With no path, print it in chat
 **Done when:** the report is delivered.
 
 ## Step 7 — Draft the comments the user names
+
+This step does not apply in local mode, because nothing is posted.
 
 The report carries no drafts. The user reads it, then names the findings they mean to
 post. Write a draft for each finding they named, and for no other.
@@ -352,8 +401,9 @@ git -C <clone> worktree remove <parent>/.pr-reviews/<repo>-pr-<num>
 git -C <clone> update-ref -d refs/pr-review/<num>
 ```
 
-Where you **found** `<review-dir>`, remove nothing, and say so. Name the branch and the
-two SHAs where a fast-forward ran, because that moved a branch of theirs.
+Where you **found** `<review-dir>`, remove nothing, and say so. A review in local mode
+always found it. Name the branch and the two SHAs where a fast-forward ran, because that
+moved a branch of theirs.
 
 **Done when:** you either removed a built `<review-dir>` or told the user that a found one
 needed no removal.
@@ -399,6 +449,10 @@ git -C <review-dir> grep -n '<deleted text>' <merge-base> -- <path>
 
 The merge base is an ancestor of the PR head, so `<review-dir>` already holds it.
 
+In local mode, no GitHub base exists. The diff runs from `<base>`, so cite a deleted line
+by its line number in `<base>`. Put `<base>` in place of `<merge-base>` in the `git grep`
+command above.
+
 A line outside every hunk accepts no inline comment, and a file the PR does not touch
 has no hunk at all. The decisive evidence often sits in such a place — the caller that
 makes a bad state reachable, the legacy method the new code has to agree with. Cite that
@@ -417,7 +471,8 @@ Give every 🔴, 🟠, and 🟡 finding an **Anchor** — the single `file:line`
 belongs on. A finding usually cites several locations, and deciding which one a comment
 hangs off is review work: you traced the code, so make that call rather than leaving
 the user to pick from your citations. 🟢 findings take no anchor, since a risk you
-cleared needs no comment.
+cleared needs no comment. In local mode, omit **Anchor** from every finding, because no
+comment goes to GitHub.
 
 Choose among candidates by counting. Write the finding's observation as one sentence.
 Where that sentence cites no line number besides the anchor, the anchor is right.
@@ -484,11 +539,14 @@ A finding in prose follows two more rules:
 <the deciding factor, and what the user should do next>
 ```
 
+In local mode, the title line is `# <branch> against <ref>`, with the ref that the user
+named, and the second line is `<review-dir>` in place of `<url>`.
+
 Assume no familiarity with the PR's domain: define jargon inline on first use — "a straddling trial (one that began on the old plan and ends after the new one starts)".
 
 Include **Scope** only where Step 2 narrowed the review. Name the team that owns the rest, and the number of files left out. Omit the line for a full review.
 
-Include **Existing discussion** only when the PR has comments, reviews, or inline comments; prior reviewers often supply the context you lack.
+Include **Existing discussion** only when the PR has comments, reviews, or inline comments; prior reviewers often supply the context you lack. In local mode, include it only where the caller gave a review log. List each entry of the log on one line: the review that raised it, its plan step, the finding, and its outcome.
 
 Include **Raised by**, **Adds**, and **Their fix** only where [A finding another reviewer raised](#a-finding-another-reviewer-raised) calls for them.
 

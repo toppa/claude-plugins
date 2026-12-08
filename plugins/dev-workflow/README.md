@@ -200,6 +200,9 @@ You can use them in any typical software development workflow, in any programmin
   but are not presumptuous (they do not include fully coded solutions).
 - You pass one pull request URL. It needs the `gh` CLI and a local clone, and it creates a
   temporary worktree unless you already have the PR's latest commit checked out.
+- Or you pass a base ref, such as `main` or `HEAD`, to review your own work before you push
+  it. This local mode reviews the current worktree against that base, uncommitted edits and
+  untracked files included. It reads no pull request, and it posts nothing.
 
 ### [pr-review-queue](skills/pr-review-queue/SKILL.md)
 
