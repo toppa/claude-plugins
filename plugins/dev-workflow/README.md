@@ -51,6 +51,10 @@ You can use them in any typical software development workflow, in any programmin
   `**Review stop:** <what you look at>`, or `**Blocking stop:** <what you decide>`. A stop
   with no label counts as a blocking stop, so a stop that the plan forgets to label is never
   skipped.
+- To give a step a review of its own when it closes, the plan puts `**Early review:** code`,
+  `docs`, or `code, docs` under the step. It marks a step that later steps build on, such as
+  a new interface or a new glossary term. Every other step waits for the one final review
+  before the push. The approval request lists each early review, so you see the cost first.
 - When `implement-issue` writes the plan in its `draft PR` mode, it does not ask for your
   approval. It stops only for the first-run question above, and for a review finding that
   only you can settle.

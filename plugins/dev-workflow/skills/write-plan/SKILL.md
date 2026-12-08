@@ -178,6 +178,19 @@ implement-plan skill runs the move before its first step.
     A stop with no label is a blocking stop. A plan adds no publish stop, because the skills
     own each one. The implement-plan skill's "Approval mode" section defines the kinds of stop,
     and says what each mode does with each kind.
+  - **Early review** — a line under a step that names the reviews an agent runs when the step
+    closes: `**Early review:** code`, `**Early review:** docs`, or `**Early review:** code, docs`.
+    `code` runs the pr-review skill in local mode on the step's change. `docs` runs the
+    project's drift checks, which its CLAUDE.md names, on the same change. Mark a step where
+    later steps build on its output, because a fault in that output then costs rework in each
+    later step. Two examples:
+    - A new class, module, or interface that later steps call gets `code`.
+    - A glossary term, a rule, or an ADR that later steps use gets `docs`.
+
+    A step with no mark gets no review of its own. The implement-plan skill's final review
+    covers it, with the rest of the branch, before the push. An early review is not a review
+    stop: an agent does an early review, and the user does a review stop. One step can carry
+    both lines.
 
 To draw the boundary between one step and the next, use the organize-commits skill. Its
 "Separate semantic changes from structural refactors" and "Walk through bundled changes
@@ -216,7 +229,8 @@ because the user's request is itself a review.
 
 Ask the user to review and approve the plan. In the request, list each fix from the review
 in one line, and put each decision as a question. List each dropped finding in one line,
-with the reason, so the user can overrule the verdict. Ask for the approval mode:
+with the reason, so the user can overrule the verdict. List each early review with its step,
+so the user sees the cost of the reviews before the run. Ask for the approval mode:
 `each step`, `before push`, or `draft PR`. Where the plan has a blocking stop, name each one
 beside that question: "This plan has a blocking stop at step N, so a `draft PR` run stops
 there." The user can then pick `before push`. Where the user picks `before push` or
@@ -231,7 +245,8 @@ with "clear context" is that instruction: Claude Code then starts a new context 
 **A plan that the implement-issue skill writes in its `draft PR` mode runs on at once.** The
 user chose to leave that run alone.
 
-- Ask for no approval. Put each fix and each dropped finding in the run's decision list.
+- Ask for no approval. Put each fix, each dropped finding, and each early review in the run's
+  decision list.
 - Where the review leaves a Decision in that plan, ask about it, and ask nothing else. Start
   the implementation when the user answers.
 - "The first question" still stops, because only the user can name the plan directory.
