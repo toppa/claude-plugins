@@ -83,12 +83,16 @@ section.
    first.
    - Where the work needs a plan, write the plan with the write-plan skill. Give the plan the
      `**Issue:**` line from the write-plan skill's "File structure" section. The plan then
-     runs the work in place of step 6. Run "Close the issue" after the plan's final step.
+     runs the work and the final review in place of steps 6 and 7. Run "Close the issue"
+     after the plan's final step.
    - Otherwise, go to step 6.
 6. **Do the work.** Split it into commits with the organize-commits skill. Write each commit
    message with the commit-messages skill. Where a criterion turns out wrong, follow "A wrong
    criterion".
-7. **Close the issue.** Follow "Close the issue".
+7. **Run the final review.** Read
+   `${CLAUDE_PLUGIN_ROOT}/skills/implement-plan/references/final-review.md` and follow it. It
+   reads the whole branch once, before the push.
+8. **Close the issue.** Follow "Close the issue".
 
 ## A wrong criterion
 

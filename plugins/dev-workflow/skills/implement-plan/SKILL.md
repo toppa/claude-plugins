@@ -191,19 +191,15 @@ Under `draft PR`, run these bullets in the order they appear.
   find it.
 - Keep the plan file. Trim it to its Context and a short record per step. The Context is
   the handoff to the plan that follows it, and it is what earns the file its keep.
-- **Run the checks for drift that the project's CLAUDE.md names.** Fix each finding that is
-  drift. Route the fix of each finding as step 2 of the "Step completion workflow" says. Ask
-  the user about each finding that is not clearly drift. Where CLAUDE.md names no check, skip
-  this bullet.
-
-  A finding that is not clearly drift is a review stop. Under `before push`, fix each finding
-  that is clearly drift. Name every other finding in the final report. Do not record an
-  exemption, such as an entry in a check's list of exceptions, because an exemption hides the
-  finding from every later run.
-- **Commit the edits that the bullets above made,** before the close and the PR, because the
-  PR holds only committed work. Where the commits include the plan, set its Status line to
-  `done` first. Draft the message with the commit-messages skill. Under `before push`, commit
-  without the approval of the message.
+- **Commit the edits that the bullets above made,** before the final review, so that the
+  review reads every commit. Draft the message with the commit-messages skill. Under
+  `before push`, commit without the approval of the message.
+- **Run the final review.** Read [final-review.md](references/final-review.md) and follow it.
+  It runs before the close of the issue and before the offer of a PR, because the push comes
+  after them.
+- **Set the plan's Status line to `done`,** after the last fix of the final review. Where the
+  commits include the plan, fold the change into the commit of the edits above. Under
+  `before push`, a finding in the final report does not hold it back.
 - **Close the issue, where the plan carries an `**Issue:**` line.** Load the implement-issue
   skill. Run its "Close the issue" section for the issue that the line names. The close stops
   for one approval of its ticks. That approval is a publish stop, so it holds under
@@ -214,12 +210,10 @@ Under `draft PR`, run these bullets in the order they appear.
   [finish-with-a-draft-pr.md](references/finish-with-a-draft-pr.md) and follow it. Ask
   first, because a push and a PR are writes that others see, so the offer is a publish stop.
   Under `draft PR`, follow it with no offer.
-- Set the plan's Status line to `done`, where the commit above did not set it. Under
-  `before push`, a finding in the final report does not hold it back.
 - **Under `before push`, end with a report to the user.** Under `draft PR`, these items go into
   the final report of `finish-with-a-draft-pr.md`, so that the user gets one report. The
   report names three things:
   1. Each review stop that the plan marks, and that the run skipped.
   2. What the user can still review. Each commit of the run is open to review, because no
      step stopped for a code review.
-  3. Each finding from a check for drift that the run did not fix.
+  3. Each finding from the final review that the run did not fix.

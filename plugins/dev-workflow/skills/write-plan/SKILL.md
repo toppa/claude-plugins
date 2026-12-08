@@ -187,10 +187,10 @@ implement-plan skill runs the move before its first step.
     - A new class, module, or interface that later steps call gets `code`.
     - A glossary term, a rule, or an ADR that later steps use gets `docs`.
 
-    A step with no mark gets no review of its own. The implement-plan skill's final review
-    covers it, with the rest of the branch, before the push. An early review is not a review
-    stop: an agent does an early review, and the user does a review stop. One step can carry
-    both lines.
+    A step with no mark gets no review of its own. The final review in the implement-plan
+    skill's "After the final step" section covers it, with the rest of the branch, before the
+    push. An early review is not a review stop: an agent does an early review, and the user
+    does a review stop. One step can carry both lines.
 
 To draw the boundary between one step and the next, use the organize-commits skill. Its
 "Separate semantic changes from structural refactors" and "Walk through bundled changes

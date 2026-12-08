@@ -87,9 +87,12 @@ You can use them in any typical software development workflow, in any programmin
   fixes, and a permission block (it gives you the command to run with `!`). It can also ask, once per project, whether you commit
   your plans. How often permission prompts stop the run depends on the permission mode of
   your session.
-- Before the run ends, an agent with no conversation context reviews the PR with the
-  `pr-review` skill. It also checks the commit messages and the PR's title and body against
-  their skills and your output style. The run fixes each defect that the review finds.
+- In every mode, one final review reads the whole branch before the push. An agent with no
+  conversation context runs the `pr-review` skill in local mode. Where your `CLAUDE.md` names
+  drift checks, a second agent runs them at the same time. In the `before push` and `draft PR`
+  modes, the review also checks the commit messages against their skill and your output style.
+  In the `draft PR` mode, it checks the PR's title and body too. The run fixes each defect
+  that the review finds before it pushes, so a fix needs no second push and no second CI run.
 - The run ends with one report: the PR link, the state of each check, and each decision that
   the run made in place of a stop. The report asks one question, which approves its
   recommended answer to each question that only you can settle. It saves a copy
@@ -123,6 +126,8 @@ You can use them in any typical software development workflow, in any programmin
 - If the implementation involves more detail than is appropriate to save in the issue itself
   (e.g. it needs numerous commits, involves code design decisions, etc.), it hands that work to
   `write-plan`.
+- When the work has no plan, it runs the same final review as `implement-plan` (see above)
+  before the push.
 - It uses the same configuration as `write-issue`.
 - To run an issue to a draft PR in `implement-plan`'s `draft PR` mode (see above), add
   `draft-pr` after the issue key: `/dev-workflow:implement-issue ENG-123 draft-pr`. Any
