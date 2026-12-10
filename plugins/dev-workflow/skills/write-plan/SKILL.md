@@ -166,7 +166,8 @@ implement-plan skill runs the move before its first step.
     `**Agent:** <name>`, or `**Agents:** <a>, then <b>` for a step that needs several
     agents in order. The implement-plan skill runs the step in that agent, and does not
     choose again. Take each name from the agent routing in the project's CLAUDE.md. Where
-    CLAUDE.md names no routing, or no row of it covers the step's work, write
+    the project's file names no routing, use the routing in the user's own CLAUDE.md.
+    Where neither file names a routing, or no row of it covers the step's work, write
     `general-purpose`.
   - Name several agents where one job crosses two agents' scopes, and one agent's report
     feeds the next. The last agent proves the outcome of the whole step. Split such a job
