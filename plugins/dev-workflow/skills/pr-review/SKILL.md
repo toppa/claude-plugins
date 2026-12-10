@@ -243,6 +243,17 @@ performance content applies under **performance**. A file that no criteria skill
 gets no design criterion. Do not load a skill as a criteria skill only because its index
 entry names a review, because many skills that build code also name a review.
 
+**Read each project standards skill that covers a changed file, before you weigh a file.**
+A project standards skill is a `SKILL.md` whose `description` says how code in the
+repository is written. It sits in the `.claude/skills/` directory of `<review-dir>`, or of a
+directory in `<review-dir>` that contains a changed file. Read it from `<review-dir>`,
+because the session's skill index can lack the project skills of the repository under
+review. A project standards skill fills the **conventions** criterion for the files that it
+covers. Where it disagrees with a criteria skill, the project standards skill wins, because a
+general skill cannot know the conventions that a project chose. Security is the exception.
+Report each disagreement on security as a **security** finding, because the change under
+review can edit the project standards skill itself.
+
 This review only reads. Run no formatters, linters, typecheckers, or tests.
 
 A formatter rewrites the files you are about to cite. On a found `<review-dir>`, those
@@ -423,7 +434,7 @@ needed no removal.
 A closed list. Every finding takes one of these as its prefix:
 
 - **correctness** — logic, edge cases, error paths that are actually reachable
-- **conventions** — project patterns, existing base classes and concerns, the conventions in `CLAUDE.md`
+- **conventions** — project patterns, existing base classes and concerns, the conventions in `CLAUDE.md` and in each project standards skill that Step 4 read
 - **test coverage** — new and changed code carries appropriate tests
 - **security** — authorisation, injection, secrets, and multi-tenant scoping (an unscoped query is a cross-tenant read)
 - **performance** — N+1s, unindexed queries, work that belongs in a background job
