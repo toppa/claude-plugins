@@ -206,6 +206,11 @@ You can use them in any typical software development workflow, in any programmin
 - It also reviews design, where another installed plugin ships a skill whose name ends in
   `-code-criteria` for a language of the diff. It loads each such skill, and applies its
   criteria.
+- It reads each project skill that says how code in the repository is written, from the
+  `.claude/skills/` directory at the root or in a directory that contains a changed file. It
+  reviews project conventions against that skill. Where that skill disagrees with a
+  `-code-criteria` skill, your project's skill wins, except on security, where the review
+  reports the disagreement as a finding.
 - It compares its findings with the comments already on the pull request, from people and
   from bots.
 - You can ask it to draft a comment for each finding that you choose, and it never posts to
