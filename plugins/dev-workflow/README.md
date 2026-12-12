@@ -124,8 +124,8 @@ You can use them in any typical software development workflow, in any programmin
 - It proves each criterion with a passing spec, a command output, or a behavior in the app,
   and it checks the box for each criterion after your approval.
 - If the implementation involves more detail than is appropriate to save in the issue itself
-  (e.g. it needs numerous commits, involves code design decisions, etc.), it hands that work to
-  `write-plan`.
+  (e.g. it needs four or more commits, involves code design decisions, etc.), it hands that
+  work to `write-plan`.
 - When the work has no plan, it runs the same final review as `implement-plan` (see above)
   before the push.
 - It uses the same configuration as `write-issue`.

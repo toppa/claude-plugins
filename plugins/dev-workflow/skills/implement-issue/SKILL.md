@@ -78,9 +78,9 @@ section.
      revise. That section then skips its own subagent, because this review already read the
      item's current text.
    - Where the user declines the revise, carry on with the issue as it is.
-5. **Decide whether the work needs a plan.** The work needs a plan where it takes several
-   commits. It also needs one where it holds a design decision that a reviewer should see
-   first.
+5. **Decide whether the work needs a plan.** The work needs a plan where it takes four or
+   more commits. It also needs one where it holds a design decision that a reviewer should
+   see first.
    - Where the work needs a plan, write the plan with the write-plan skill. Give the plan the
      `**Issue:**` line from the write-plan skill's "File structure" section. The plan then
      runs the work and the final review in place of steps 6 and 7. Run "Close the issue"
