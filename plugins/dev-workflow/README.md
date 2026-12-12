@@ -56,8 +56,8 @@ You can use them in any typical software development workflow, in any programmin
   a new interface or a new glossary term. Every other step waits for the one final review
   before the push. The approval request lists each early review, so you see the cost first.
 - When `implement-issue` writes the plan in its `draft PR` mode, it does not ask for your
-  approval. It stops only for the first-run question above, and for a review finding that
-  only you can settle.
+  approval, unless you asked to review the plan when the run started. It stops only for the
+  first-run question above, and for a review finding that only you can settle.
 
 ### [implement-plan](skills/implement-plan/SKILL.md)
 
@@ -111,6 +111,8 @@ You can use them in any typical software development workflow, in any programmin
 - You can optionally pass a `label:`, an `assignee:`, etc.
 - It asks about your tracker on the first run in a repository, and it saves a configuration
   for it.
+- Where an issue likely needs a plan, it adds a paragraph at the end of the issue that says
+  so, and why.
 
 ### [implement-issue](skills/implement-issue/SKILL.md)
 
@@ -134,8 +136,9 @@ You can use them in any typical software development workflow, in any programmin
   plan that it writes for the issue uses the same mode.
 - In this mode, it also stops for the first-run setup, an open blocker, an issue that is not
   ready (with a revised draft of the issue for your approval), and a review finding on its
-  plan that only you can settle. With an unsupported tracker, it still asks you to paste the
-  issue.
+  plan that only you can settle. Where the issue says that it likely needs a plan, it also
+  asks whether you want to review that plan. With an unsupported tracker, it still asks you
+  to paste the issue.
 - Where the criteria are clear but are not checkboxes, it leaves the issue as it is, and it
   writes its reading of the criteria in the PR description.
 - It changes the issue only after you review the draft PR. The final report lists each proof,

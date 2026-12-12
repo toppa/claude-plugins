@@ -80,7 +80,8 @@ section.
    - Where the user declines the revise, carry on with the issue as it is.
 5. **Decide whether the work needs a plan.** The work needs a plan where it takes four or
    more commits. It also needs one where it holds a design decision that a reviewer should
-   see first.
+   see first. An open design choice that the issue's plan note names, and that the code
+   still leaves open, always needs a plan.
    - Where the work needs a plan, write the plan with the write-plan skill. Give the plan the
      `**Issue:**` line from the write-plan skill's "File structure" section. The plan then
      runs the work and the final review in place of steps 6 and 7. Run "Close the issue"
@@ -166,6 +167,7 @@ implement-plan skill's "Approval mode" section defines the kind. The stops:
 
 - The first run, at step 1 of "Workflow", which asks its setup questions once.
 - An open blocker, at step 2.
+- A plan note in the issue, after step 2. "The plan note" below says what the stop asks.
 - An unready issue, at step 4. Show the revise draft with the stop, so that one approval
   answers it.
 - A Decision that the plan review leaves.
@@ -190,6 +192,13 @@ Each of these is a blocking stop. Where both stop, ask in one message.
 - A wrong criterion stays an open item with its reason, and its proposed text goes into the
   final report.
 - The note on the epic goes into the final report.
+
+**The plan note.** Where the issue ends with the write-issue skill's plan note, ask after
+step 2: "This issue likely needs a plan, because <the note's reason>. Do you want to review
+the plan before the implementation starts?" Where step 2 also stops for an open blocker, ask
+in the same message. Without a plan note, ask nothing. Where step 5 writes no plan despite
+the note, put the reason in the decision list, and in the final report where the user asked
+to review the plan.
 
 **The plan** that step 5 writes carries `**Approval mode:** draft PR`.
 

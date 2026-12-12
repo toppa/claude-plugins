@@ -243,11 +243,15 @@ implementation starts. Implementation starts on its own instruction, under the i
 with "clear context" is that instruction: Claude Code then starts a new context with
 "Implement the following plan".
 
-**A plan that the implement-issue skill writes in its `draft PR` mode runs on at once.** The
-user chose to leave that run alone.
+**A plan that the implement-issue skill writes in its `draft PR` mode runs on at once, unless
+the user asked to review it.** The user chose to leave that run alone.
 
 - Ask for no approval. Put each fix, each dropped finding, and each early review in the run's
   decision list.
 - Where the review leaves a Decision in that plan, ask about it, and ask nothing else. Start
   the implementation when the user answers.
 - "The first question" still stops, because only the user can name the plan directory.
+
+Where the user asked to review it, ask for the approval as above, but ask for no mode. Say
+that the plan runs in `draft PR` mode unless the answer names another mode. After the
+approval, start the implementation at once, with no stop to clear the context.
