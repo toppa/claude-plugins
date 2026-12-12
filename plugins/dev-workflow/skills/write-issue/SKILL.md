@@ -56,7 +56,7 @@ The two paths join at step 7. Steps 8 to 10 say where a revise differs.
    proposes the split.
 5. **Ask for what is missing, in one message.** Ask only for the items in "What to ask".
 6. **Write the draft.** Read the template file for the kind, and fill it. Apply "Titles",
-   "Acceptance criteria", and "Labels and defaults".
+   "Acceptance criteria", "Labels and defaults", and "A likely plan".
 7. **Run the cold-read review.** Follow "Cold-read review".
 8. **Show the draft, and wait for approval.** Show every issue and epic in full, with
    its fields, its relations, and the INVEST exceptions. On a revise, show the change in
@@ -94,7 +94,9 @@ Run these steps after step 1 of "Workflow":
 3. **Write the change.** Change only the passages and the fields that the reason for the
    revise calls for. Apply "Titles", "Acceptance criteria", "Labels and defaults", and
    "Privacy" to each passage and field that you change. Leave every other passage as it
-   is, because the author of the item agreed to that text.
+   is, because the author of the item agreed to that text. Then check the signs in "A
+   likely plan" against the item with the change, and add, update, or remove its plan note
+   to match.
 4. **Go to step 7 of "Workflow".** Sometimes the caller already ran the cold-read review
    on the item's current text. Where the change fixes only those findings, skip the
    subagent part of "Cold-read review", because a cold read of that text already ran.
@@ -245,6 +247,24 @@ file says how the two issues relate in that tracker.
   issues are **related**.
 - Both titles carry an app suffix, as in "Rename ErrorReporter.notify to .call (Billing)".
 
+## A likely plan
+
+Some issues need a plan before the work starts. The implement-issue skill writes one where
+the work takes four or more commits, or where it holds a design decision that a reviewer
+should see first. Write a **plan note** where the draft shows one of these signs:
+
+- **Design.** The issue or the conversation names two or more approaches, and nobody chose
+  one, as in "a new table, or a column on users". Every story leaves the implementation
+  open, so an open implementation alone is not this sign.
+- **Size.** The acceptance criteria reach three or more separate parts of the app, such as
+  the schema, a background job, and the UI.
+
+The plan note is one paragraph at the end of the description, after the last section of the
+template. It names the sign: "This issue likely needs a plan before work starts, because it
+leaves open whether to add a table or a column on users." It names no approval mode, and it
+gets no label, because teammates who do not use these skills read the issue. An epic gets no
+plan note, because its stories get the check.
+
 ## Titles
 
 - Write the title as an imperative outcome: "Show staff the reason a refund fails".
@@ -351,7 +371,8 @@ return a report. Tell it to write nothing: no file, and no change in the tracker
 
 1. **Every fact about the code holds.**
 2. **Every rule of the write-issue skill holds,** in the template for the kind from its
-   table in "The kinds", and in its "Titles", "Acceptance criteria", and "Privacy" sections.
+   table in "The kinds", and in its "Titles", "Acceptance criteria", "A likely plan", and
+   "Privacy" sections.
 3. **The INVEST letters for the kind hold,** as the write-issue skill's "INVEST check"
    section gives them.
 4. **An open read of the draft as its implementer.**
