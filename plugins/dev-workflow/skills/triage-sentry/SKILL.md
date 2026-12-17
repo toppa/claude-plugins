@@ -201,14 +201,22 @@ Then match each queued issue against the map:
 A tracker search for the short id is a weaker check, and it settles nothing on its own.
 It found 2 of 3 known answers, so read a blank result as unproven.
 
-**Search the tracker for the error class and the culprit just before you file each
-task, because the map misses two kinds of issue:**
+**Search the tracker just before you file each task. Also search it just before you
+draft a message or a comment that asks a person to act on an error.** The map misses
+two kinds of issue:
 
 - **An issue with no rotation label.** Measured 2026-09-30: the 3 issues that owned the
   largest cluster carried no `Exceptions` label. A search on the symptom found them.
+  Measured 2026-12-17: a draft asked one engineer for a fix. An issue with no rotation
+  label already assigned that fix to another engineer.
 - **An issue that somebody filed after the map was built.** Measured 2026-09-30: a
   colleague filed REL-408 at 18:49 UTC. The run built its map hours before, and it filed
   the duplicate REL-409 at 18:54 UTC.
+
+Search for the error class, the culprit, and the name of the setting or the feature that
+the fix changes. Read every page of each search, as the tracker file says. Where an open
+issue owns the work, link the Sentry issue to it. Offer a comment for its owner on that
+issue. Where a closed issue owns the work, rule 4 above applies.
 
 ## Where no tracker file applies
 
