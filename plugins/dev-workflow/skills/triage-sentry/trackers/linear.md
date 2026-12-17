@@ -68,6 +68,13 @@ reliable signal for a link. Run item 4 of `SKILL.md` already reads the activity.
 not read a missing External Issue Links section as "no link".** `get_issue_details` prints
 that section only for a list that is not empty, and it hides a failed fetch.
 
+**Page the search that `SKILL.md` runs before a task or a message, too. Pass
+`includeArchived: true` to it, as to the map listing.** `list_issues`
+with a `query` sorts by `updatedAt`, and not by match. So the issue that owns the work can
+sit on any page.
+Measured 2026-12-17: a search on a setting name returned the owning issue at row 48 of 50.
+The first page of 10 rows did not hold it.
+
 ## After the issue exists
 
 Do these two things after `write-issue` creates the issue, as `SKILL.md`'s section "The
