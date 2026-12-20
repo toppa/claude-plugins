@@ -18,9 +18,11 @@ the issue, because the close of the issue decides its form after the review.
 
 1. **The pr-review skill in local mode.** The subagent reads
    [the pr-review skill](../../pr-review/SKILL.md) by path, because only the user can invoke
-   that skill. The ref is the remote default branch that the branch started from, such as
-   `origin/main`. pr-review takes the merge base of that ref and the head, so the review
-   covers every commit of the branch and each uncommitted edit. The brief gives these items:
+   that skill. The brief names two things: the work, as the path of the branch's worktree, and
+   the base, as the remote default branch that the branch started from, such as
+   `origin/main`. pr-review takes the merge base of that base and the head, so the review
+   covers every commit of the branch and each uncommitted edit. The brief also gives these
+   items:
    - The review log, where one exists. The implement-plan skill's "Step completion workflow",
      step 2, names the file. pr-review reads each entry as existing discussion, so a finding
      that an early review declined or deferred comes back only with new evidence.
