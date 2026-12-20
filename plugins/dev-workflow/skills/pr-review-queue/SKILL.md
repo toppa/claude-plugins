@@ -13,6 +13,7 @@ allowed-tools:
   - Glob
   - WebFetch
   - AskUserQuestion
+  - Skill
 metadata:
   upstream_repo: none
   origin: >-
@@ -157,8 +158,8 @@ Take the PRs in the order the user set, one at a time:
    `gh pr view <url> --json state,mergedAt,reviewRequests`. The Step 1 table is a
    snapshot, and a PR can merge, close, or drop the request on the user after it. A
    merge does not clear the review request, so check `state` too. Where the state is not
-   `OPEN`, or no request names the user, tell the user what changed. Ask before you
-   review it.
+   `OPEN`, or the request from the Step 1 table is gone, tell the user what changed. Ask
+   before you review it.
 3. Read all of the `pr-review` skill's `SKILL.md` in one Read call, with no offset and no
    limit. Read it again for every PR, because an earlier read can drop out of the
    context in a long queue.
