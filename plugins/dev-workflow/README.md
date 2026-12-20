@@ -239,7 +239,12 @@ You can use them in any typical software development workflow, in any programmin
 #### Work through the pull requests that await your review, one at a time
 
 - It sorts the open pull requests into two tables: those that need your review, and those
-  that two or more people already approved.
+  that others already cover. A pull request is covered when it has two or more approvals, at
+  least one of them from a person, and no request for changes. It is also covered when the
+  review request went to your team and not to you.
+- A Reviews column shows each approval from a person (🧑), each approval from a bot (🤖), and
+  each request for changes (❌). It leaves out an approval from before the latest push. You
+  decide whether a bot's approval is enough.
 - After it shows the queue, it stops, so that you can set the order, skip certain PRs, etc.
 - It reviews each pull request with the `pr-review` skill.
 - Pro tip: usually you should stop after a few reviews, to avoid filling up your session
