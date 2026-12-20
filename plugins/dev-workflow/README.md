@@ -221,18 +221,30 @@ You can use them in any typical software development workflow, in any programmin
   author (e.g. "What do you think of changing X?" instead of "I want to see X changed.").
   The drafts concisely point in the direction of an alternative implementation if appropriate
   but are not presumptuous (they do not include fully coded solutions).
-- You pass one pull request URL. It needs the `gh` CLI and a local clone, and it creates a
-  temporary worktree unless you already have the PR's latest commit checked out.
-- Or you pass a base ref, such as `main` or `HEAD`, to review your own work before you push
-  it. This local mode reviews the current worktree against that base, uncommitted edits and
-  untracked files included. It reads no pull request, and it posts nothing.
+- You pass the work to review: a pull request URL, a branch name, or a worktree. With no
+  argument, it reviews the current worktree.
+- For a URL, it reviews the pull request as GitHub has it. It needs the `gh` CLI and a local
+  clone, and it creates a temporary worktree unless you already have the PR's latest commit
+  checked out.
+- For a branch or a worktree, it reviews your local work, uncommitted edits and untracked
+  files included, and it posts nothing. It creates a temporary worktree for a branch that you
+  do not have checked out.
+- It compares local work with the base of the branch's open pull request, or else with the
+  default branch. To choose another base, name it: `/pr-review add-wishlist against develop`.
+- It tells you when the local branch and its pull request differ, for example because you
+  forgot to push.
 
 ### [pr-review-queue](skills/pr-review-queue/SKILL.md)
 
 #### Work through the pull requests that await your review, one at a time
 
 - It sorts the open pull requests into two tables: those that need your review, and those
-  that two or more people already approved.
+  that others already cover. A pull request is covered when it has two or more approvals, at
+  least one of them from a person, and no request for changes. It is also covered when the
+  review request went to your team and not to you.
+- A Reviews column shows each approval from a person (🧑), each approval from a bot (🤖), and
+  each request for changes (❌). It leaves out an approval from before the latest push. You
+  decide whether a bot's approval is enough.
 - After it shows the queue, it stops, so that you can set the order, skip certain PRs, etc.
 - It reviews each pull request with the `pr-review` skill.
 - Pro tip: usually you should stop after a few reviews, to avoid filling up your session

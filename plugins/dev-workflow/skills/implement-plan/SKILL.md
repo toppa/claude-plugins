@@ -119,11 +119,12 @@ code to commit.
    CLAUDE.md names the commands.
 2. **Ask for a review.** Where the step carries an `**Early review:**` line, run each review
    that it names, and act on each report before you ask the user:
-   - `code` starts a subagent that runs the pr-review skill in local mode, with the base
-     `HEAD`. The step's commit comes at step 5, so the step's change is still the uncommitted
-     change. The subagent reads [the pr-review skill](../pr-review/SKILL.md) by path, because
-     only the user can invoke that skill. Where the run works in a worktree, the brief names
-     that directory, because a subagent's shell starts in the main checkout.
+   - `code` starts a subagent that runs the pr-review skill in local mode, with the current
+     worktree as the work and `HEAD` as the base. The step's commit comes at step 5, so the
+     step's change is still the uncommitted change. The subagent reads
+     [the pr-review skill](../pr-review/SKILL.md) by path, because only the user can invoke
+     that skill. Where the run works in a worktree, the brief names that directory, because a
+     subagent's shell starts in the main checkout.
    - `docs` starts a subagent that runs the drift checks that the project's CLAUDE.md names,
      on the same diff, in the same directory. Where CLAUDE.md names no drift check, skip it.
 

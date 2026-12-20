@@ -58,40 +58,49 @@ first table holds only the PRs that need the user.
 
 Set a PR aside when either condition holds:
 
-- **It has 2 or more qualifying approvals.** A node of `latestOpinionatedReviews`
-  qualifies when its `state` is `APPROVED`, its `author.__typename` is `User`, and its
-  `commit.oid` equals `headRefOid`. This condition fails when any node has the state
-  `CHANGES_REQUESTED`.
+- **It has 2 or more qualifying approvals, and a person gave at least 1 of them.** A node of
+  `latestOpinionatedReviews` qualifies when its `state` is `APPROVED` and its `commit.oid`
+  equals `headRefOid`. An `author.__typename` of `Bot` is a bot, and `User` is a person. This
+  condition fails when any node has the state `CHANGES_REQUESTED`.
 - **A team carried the request.** No node of `reviewRequests` is a `User` whose `login`
   equals `viewer.login`.
 
-A bot is not another person, so a `Bot` approval does not count. A stale approval
-describes code that no longer exists, so an approval below the head does not count. A
-contested PR is the opposite of a covered one, so a request for changes cancels the
-approval count. It does not cancel the team condition, because a request for changes
-does not make the request yours.
+A bot approval counts as one of the two, because a repository can count it toward its
+required approvals. Two bot approvals leave the PR in the first table, because no person
+has approved it. Whether a bot's approval is enough for a PR is the user's call, so show who
+approved and leave that judgment to them. A stale approval describes code that no longer
+exists, so an approval below the head does not count. A contested PR is the opposite of a
+covered one, so a request for changes cancels the approval count. It does not cancel the
+team condition, because a request for changes does not make the request yours.
 
 Count the approvals rather than read `reviewDecision`. A repo that requires one approval
 reports `APPROVED` after one person looks at the PR. So that field marks most open PRs
 and separates none of them, and the query does not fetch it.
 
-### Mark the `#` cell
+### Mark the `#` cell and the Reviews cell
 
-Three marks exist. Put them in the `#` cell after the number, in this order: `⚠️✅👥`.
+Two marks go in the `#` cell after the number, in this order: `⚠️👥`.
 
 | Mark | Meaning |
 | --- | --- |
 | ⚠️ | The repo has no local clone. |
-| ✅ | The PR has 2 or more qualifying approvals. |
 | 👥 | A team carried the request. |
 
-A row with more cells than the header breaks the whole table, so add no column for a
-mark. Keep the number first, so the column still sorts by eye. Give each mark's reason
-in prose under its table.
+The Reviews cell holds one mark for each review, in this order: `🧑🤖❌`.
 
-✅ and 👥 are the two set-aside conditions, so a set-aside row states its own reason:
-✅ alone means the approvals, 👥 alone means the team, and both marks mean both. Neither
-mark reaches a row in the first table.
+| Mark | Meaning |
+| --- | --- |
+| 🧑 | A qualifying approval from a person. |
+| 🤖 | A qualifying approval from a bot. |
+| ❌ | A request for changes, from a person or a bot. |
+
+Both tables have the Reviews column. Leave the cell empty where a PR has none of the three.
+Give every row as many cells as the header, because a longer row breaks the whole table.
+Keep the number first in the `#` cell, so the column still sorts by eye. Under each table,
+say in prose what each mark in it means.
+
+A set-aside row states its own reason: 👥 means the team, and two or more approvals with a
+🧑 and no ❌ mean the approvals. No 👥 reaches a row in the first table.
 
 ### Number the rows, and confirm the clones
 
@@ -106,20 +115,20 @@ clone stops that PR. Keep its row, and mark it ⚠️.
 ```markdown
 ### Needs your review
 
-| # | PR | Title | Age | Author | Files | ± |
-|---|----|-------|-----|--------|-------|---|
-| 1 | [example-shop#101](url) | chore(deps): bump example-logger 2.3→2.4 | 6d | dependabot | 2 | +4/-4 |
-| 2 | [example-shop#103](url) | feat(Wishlist): add a share link to saved lists | 4d | alice-example | 7 | +182/-11 |
-| 3 ⚠️ | [example-action#104](url) | chore: set the Node version for CI | 2d | alice-example | 1 | +3/-1 |
+| # | PR | Title | Age | Author | Files | ± | Reviews |
+|---|----|-------|-----|--------|-------|---|---------|
+| 1 | [example-shop#101](url) | chore(deps): bump example-logger 2.3→2.4 | 6d | dependabot | 2 | +4/-4 | 🤖🤖 |
+| 2 | [example-shop#103](url) | feat(Wishlist): add a share link to saved lists | 4d | alice-example | 7 | +182/-11 | 🧑🧑❌ |
+| 3 ⚠️ | [example-action#104](url) | chore: set the Node version for CI | 2d | alice-example | 1 | +3/-1 | |
 ```
 
 ```markdown
 ### Already covered
 
-| # | PR | Title | Age | Author | Files | ± |
-|---|----|-------|-----|--------|-------|---|
-| 4 ✅ | [example-shop#102](url) | fix(Invoices): handle a missing tax rate | 5d | bob-example | 4 | +31/-6 |
-| 5 👥 | [example-auth#105](url) | feat(Sessions): list signed-in devices | 3d | carol-example | 11 | +264/-18 |
+| # | PR | Title | Age | Author | Files | ± | Reviews |
+|---|----|-------|-----|--------|-------|---|---------|
+| 4 | [example-shop#102](url) | fix(Invoices): handle a missing tax rate | 5d | bob-example | 4 | +31/-6 | 🧑🤖 |
+| 5 👥 | [example-auth#105](url) | feat(Sessions): list signed-in devices | 3d | carol-example | 11 | +264/-18 | |
 ```
 
 Omit the set-aside table when nothing is set aside. Where every PR is set aside, say the
@@ -132,8 +141,8 @@ numbers whatever order they pick.
 A set-aside PR the user declines returns next session. Step 1 rebuilds the queue from
 GitHub, and it keeps no record of the decision.
 
-**Done when:** every PR the query returned has a row in one of the two tables, every mark
-carries a reason, and the user named the order.
+**Done when:** every PR the query returned has a row in one of the two tables, every mark's
+meaning is stated under its table, and the user named the order.
 
 ## Step 2 — Work the queue, one PR at a time
 

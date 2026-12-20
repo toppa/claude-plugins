@@ -37,7 +37,7 @@ points at nothing. So an ADR states the fact that the commit holds, or it cites 
 | [0024](0024-an-entry-passes-the-bar-only-where-a-capable-reader-would-plausibly-go-wrong-without-it.md) | An entry passes the bar only where a capable reader would plausibly go wrong without it | 2026-12-04 |
 | [0025](0025-a-check-for-drift-reports-no-missing-entry.md) | A check for drift reports no missing entry | 2026-12-04 |
 | [0026](0026-pr-review-owns-the-review-and-a-code-criteria-skill-supplies-the-knowledge.md) | `pr-review` owns the review, and a `-code-criteria` skill supplies the knowledge | 2026-12-08 |
-| [0027](0027-the-plan-marks-each-early-review-and-one-final-review-runs-before-the-push.md) | The plan marks each early review, and one final review runs before the push | 2026-12-08 |
+| [0027](0027-the-plan-marks-each-early-review-and-one-final-review-runs-before-the-push.md) | The plan marks each early review, and one final review runs before the push. The argument of `pr-review` now names the work, and the base is optional, so the second sentence of its decision 4 no longer holds | 2026-12-08 |
 
 An empty date means the record never gave one.
 

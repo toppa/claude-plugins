@@ -1,8 +1,10 @@
 ---
 name: pr-review
-description: Review one pull request from its URL, or local work from a base ref before the push, and produce a triaged report.
+description: Review one pull request from its URL, or the local work of a branch or a worktree, and produce a triaged report.
 disable-model-invocation: true
+argument-hint: "[PR URL | branch | worktree] [against <base>]"
 allowed-tools:
+  - Bash(gh pr list:*)
   - Bash(gh pr view:*)
   - Bash(gh pr diff:*)
   - Bash(gh api:*)
@@ -25,15 +27,15 @@ metadata:
 
 # Review one PR, or local work before the push
 
-Input is exactly one PR URL or one base ref. Without one, ask for it before anything else.
+The argument names the work to review, and never the base to compare it with:
 
-A base ref starts the **local mode**, which reviews work that is not pushed yet. In local
-mode, the working tree is always the head, so the change includes each uncommitted edit.
-`<base>` is the merge base of the head and the ref that the user names, which
-`git merge-base HEAD <ref>` returns. Where the ref is `HEAD` or an ancestor of it, that is
-the ref itself. Where the ref is a branch that moved on, such as the default branch, the
-merge base keeps the branch's newer commits out of the diff. A caller can also name the
-issue that the work implements, and give two files:
+- A **PR URL** means the PR as GitHub has it.
+- A **branch name**, a **worktree**, or no argument starts the **local mode**, which reviews
+  the work as it is on this machine. The change includes each uncommitted edit. No argument
+  means the current worktree.
+
+In local mode, the user can also name a base, as in `add-wishlist against develop`. A caller
+can also name the issue that the work implements, and give two files:
 
 - A **PR text file**, which holds the drafted PR title and body.
 - A **review log**, which holds the findings of earlier reviews of this work. Each entry
@@ -42,23 +44,9 @@ issue that the work implements, and give two files:
 
 The report is the deliverable. Post to the PR only on the user's request: a comment, a reply, a review, or an approval. Post exactly what the request names, on the PR it names. Each PR needs its own request, because an approval of one PR says nothing about the next. The user decides when to post, so a report or a draft ends without an offer to post. Asked to draft a comment, print it in chat.
 
-## Step 1 — Put the review on the PR head
+## Step 1 — Put the review on the work
 
-**In local mode, find `<review-dir>` in place.** `<review-dir>` is the directory that the
-caller names, or else the current worktree, which `git rev-parse --show-toplevel` names.
-You always **find** it, and never build it. A dirty working tree is the change itself in local mode, so condition 3 of **Build** below
-does not apply. Local mode has no PR, so skip the gathering of the PR, the search
-for the clone, and the checks to find or build below. The two paragraphs above this step's
-**Done when** still apply. Read the change with these two commands:
-
-```bash
-git -C <review-dir> diff <base>
-git -C <review-dir> status --porcelain --untracked-files=all
-```
-
-`git diff` leaves out an untracked file, so read in full each file whose status line starts
-with `??`. Where the caller gives a PR text file, read it. Where the caller gives a review
-log, read it.
+In local mode, follow [Step 1 in local mode](#step-1-in-local-mode) in place of this section.
 
 Parse `<owner>`, `<repo>`, and `<num>` from the URL.
 
@@ -67,7 +55,7 @@ The review reads whole files, so it needs a local clone. There is no diff-only f
 **Gather the PR first.** The checks below need its head.
 
 ```bash
-gh pr view <url> --json title,body,author,url,headRefName,headRefOid,baseRefName,isCrossRepository,additions,deletions,changedFiles,files,commits,comments,reviews
+gh pr view <url> --json title,body,author,url,headRefName,headRefOid,baseRefName,isCrossRepository,headRepositoryOwner,additions,deletions,changedFiles,files,commits,comments,reviews
 gh pr diff <url>
 gh api repos/<owner>/<repo>/pulls/<num>/comments --paginate
 ```
@@ -149,7 +137,7 @@ The fetch is idempotent. A retry reuses the worktree directory when it already e
 git -C <parent>/.pr-reviews/<repo>-pr-<num> checkout --detach refs/pr-review/<num>
 ```
 
-A worktree does not follow a moved ref. So a reused one holds the head from the earlier run, while `gh pr diff` reports the current head. The checkout exits 1 when the worktree carries a local edit. Stop there and tell the user: a review worktree holds no work of ours, so an edit in one means something else is wrong.
+A worktree does not follow a moved ref. So a reused one holds the head from the earlier run, while `gh pr diff` reports the current head. Before the checkout, run `git status --porcelain` in the reused worktree, because a checkout usually carries an edit along with no error, and the edit then enters the review. Where it returns a line, stop and tell the user: a review worktree holds no work of ours, so an edit in one means something else is wrong.
 
 That worktree is `<review-dir>`.
 
@@ -157,7 +145,118 @@ The diff tells you what changed; `<review-dir>` tells you what surrounds it. Eve
 
 Name `<review-dir>` to the user, and say whether you found it or built it. They then know where to open a file themselves.
 
-**Done when:** `<review-dir>` sits at the PR head, you told the user where it is and whether you found it, and you hold the diff, the PR metadata, and the inline comments. In local mode, you hold the diff, each untracked file, and each file that the caller gave.
+**Tell the user what the PR leaves out.** The author can forget to push, and a report on the
+PR then covers old code. Skip this check where `<clone>` has no local branch `headRefName`,
+or where that branch only shares its name with a branch of another person's fork.
+`gh pr checkout` adds no remote for a fork, so read the branch's `branch.<name>` config before
+you decide that. Count the branch's commits that the PR lacks. Where a worktree has the branch
+checked out, also count its edited and untracked files:
+
+```bash
+git -C <clone> rev-list --count <headRefOid>..refs/heads/<headRefName>
+git -C <candidate> status --porcelain --untracked-files=all
+```
+
+Where either count is more than zero, print this **notice** now, before the review, and
+repeat it in the report:
+
+> Your local `<branch>` has <n> commits and <n> changed files that are not in the PR. This
+> review covers the PR only. To review the local work, run `/pr-review <branch>`.
+
+Continue without a question, because on another person's PR the extra commits often mean
+only that the author force-pushed.
+
+**Done when:** `<review-dir>` sits at the PR head, you told the user where it is and whether you found it, you printed the notice where local work is not in the PR, and you hold the diff, the PR metadata, and the inline comments.
+
+### Step 1 in local mode
+
+`<clone>`, `<parent>`, and `<remote>` mean what they mean above, for the repository that holds
+the work. `<branch>` is the branch under review, without its remote. Where a fetch fails, say
+so in one line and continue with the local copy.
+
+**Find the work that the argument names.** With no argument, it is the current worktree. An
+exact name is a local branch, a remote branch, or the path or the directory name of a
+worktree. A local branch wins over a remote branch of the same name, because a branch name
+means the local work. Where nothing matches, run `git fetch --all` once and look again.
+
+Ask the user where the name matches two different things, or where nothing matches exactly.
+Show the closest branches and worktrees. Ask even where only one is close, because a wrong
+guess costs a full review of the wrong code.
+
+**Find `<review-dir>`, or build it.** You **find** it where the work is a worktree, with a
+branch or with a detached HEAD, and where a worktree has the branch checked out. Uncommitted
+edits in it are part of the change. Otherwise you **build** it, because a file read from any
+other directory returns another branch's version and nothing fails. Fetch a remote branch
+first. Then follow **Build the worktree beside the clone** above, its check of a reused
+worktree included, with this command:
+
+```bash
+git -C <clone> worktree add --detach <parent>/.pr-reviews/<repo>-branch-<branch> <ref>
+```
+
+**Look for an open PR of the branch**, in the repository that the clone's PRs target:
+
+```bash
+gh pr list --repo <owner>/<repo> --head <branch> --state open --json url,number,baseRefName,headRefOid,headRepositoryOwner
+```
+
+Discard a PR from a fork whose branch only shares the name, as above. Where `gh` cannot read
+the repository, say so in one line and continue, because the review itself needs no PR.
+
+Where a PR is open, print this **notice** before the review, and repeat it in the report.
+Print it even where the two are the same, because only a review of the PR reads its comments:
+
+> `<branch>` has an open PR: <url>. This review covers the branch, and it does not read the
+> PR's comments. To review the PR, run `/pr-review <url>`.
+
+Fetch `refs/pull/<num>/head`, and add to the notice how many commits each side lacks, where
+they differ. Where no PR is open and the local branch is behind its remote copy, tell the user
+that too.
+
+**Settle the base ref.** Fetch the remote copy of a base before you compare or use it, because
+an old copy puts merged commits in the diff. Take the first of these that applies:
+
+1. The user or the caller named one. Where it names no branch, tag, or commit, ask. Where
+   both a local and a remote branch have the name, take the one that leaves only this work's
+   commits in the diff. An old copy adds commits of the base, and a copy that already holds
+   the work hides them.
+2. The base branch of the open PR, as `<remote>/<baseRefName>`.
+3. The remote's default branch, which `git symbolic-ref --short refs/remotes/<remote>/HEAD`
+   returns. Where that command fails, ask.
+
+Under item 3, look for a stack, which is a branch that started from another branch:
+
+```bash
+git -C <review-dir> for-each-ref --format='%(refname:short)' --merged HEAD --no-merged <base-ref> refs/heads refs/remotes/<remote>
+```
+
+Where the result holds a branch other than `<branch>` and its remote copy, ask the user
+whether that branch or the default branch is the base.
+
+**Read the change.** `<base>` is the merge base of HEAD and the base ref, which keeps newer
+commits of the base out of the diff:
+
+```bash
+git -C <review-dir> diff <base>
+git -C <review-dir> status --porcelain --untracked-files=all
+```
+
+`git diff` leaves out an untracked file, so read in full each file whose status line starts
+with `??`. Where the caller gives a PR text file or a review log, read it.
+
+Where the diff is empty and no file is untracked, say that the work holds no change against
+the base ref, and end the review there. Remove a `<review-dir>` that you built. Write no
+report, because a report with no findings reads as an approval.
+
+Before the review, tell the user the work, the base ref, the number of commits and of changed
+files, and `<review-dir>` with whether you found it or built it. The user can then stop a
+review that has the wrong base: the stack check misses a parent branch that got a commit after
+this branch started, and only a high count shows it. Read every file that you cite from
+`<review-dir>`.
+
+**Done when:** you told the user those four things and printed each notice, and you hold the
+diff, each untracked file, and each file that the caller gave. Or the change is empty, and you
+said so.
 
 ## Step 2 — Settle the review's scope
 
@@ -166,7 +265,7 @@ another team owns, the user is often on the PR for the rest of it only. Settle t
 scope before the review starts.
 
 In local mode, the scope is the whole diff and each untracked file, with no question,
-because the work is the user's own. Go to Step 3.
+because the user named the work. Go to Step 3.
 
 **Read the owners file.** GitHub reads it from `.github/CODEOWNERS`, from `CODEOWNERS`,
 or from `docs/CODEOWNERS`. Read it in `<review-dir>`. Where the repository has none, the
@@ -314,9 +413,9 @@ Build the strongest case that the code is **correct**:
    passes, and nobody reads the order at that moment.
    `gh pr view <url> --json autoMergeRequest` returns a value other than `null` when
    auto-merge is on.
-   In local mode, no PR exists, so skip each call that reads a PR. Read the PR text file and
-   the issue that the caller names, where they exist, and read the issue's blocking
-   relations as this point says. For a GitHub issue, take `<owner>` and `<repo>` from the
+   In local mode, skip each call that reads a PR, because the review covers no PR. Read the
+   PR text file and the issue that the caller names, where they exist, and read the issue's
+   blocking relations as this point says. For a GitHub issue, take `<owner>` and `<repo>` from the
    issue's URL.
 
 Then name the failing scenario: `<how the state arises> → <wrong outcome>`. "This looks unsafe" is not a scenario; "an account with two active subscriptions is returned twice, so the renewal job charges it twice" is.
@@ -422,9 +521,11 @@ git -C <clone> worktree remove <parent>/.pr-reviews/<repo>-pr-<num>
 git -C <clone> update-ref -d refs/pr-review/<num>
 ```
 
-Where you **found** `<review-dir>`, remove nothing, and say so. A review in local mode
-always found it. Name the branch and the two SHAs where a fast-forward ran, because that
-moved a branch of theirs.
+In local mode, a built `<review-dir>` has no ref of its own, so
+`git -C <clone> worktree remove <review-dir>` is the whole removal.
+
+Where you **found** `<review-dir>`, remove nothing, and say so. Name the branch and the two
+SHAs where a fast-forward ran, because that moved a branch of theirs.
 
 **Done when:** you either removed a built `<review-dir>` or told the user that a found one
 needed no removal.
@@ -471,7 +572,7 @@ git -C <review-dir> grep -n '<deleted text>' <merge-base> -- <path>
 
 The merge base is an ancestor of the PR head, so `<review-dir>` already holds it.
 
-In local mode, no GitHub base exists. The diff runs from `<base>`, so cite a deleted line
+In local mode, GitHub's merge base does not apply. The diff runs from `<base>`, so cite a deleted line
 by its line number in `<base>`. Put `<base>` in place of `<merge-base>` in the `git grep`
 command above.
 
@@ -518,6 +619,7 @@ A finding in prose follows two more rules:
 # <repo>#<num> — <title>
 <url>
 **Scope** — <the part of the diff this review covers>
+**Notice** — <the notice from Step 1>
 
 ## What this PR does
 **Today** — <1–2 sentences on the status quo this replaces>
@@ -561,12 +663,15 @@ A finding in prose follows two more rules:
 <the deciding factor, and what the user should do next>
 ```
 
-In local mode, the title line is `# <branch> against <ref>`, with the ref that the user
-named, and the second line is `<review-dir>` in place of `<url>`.
+In local mode, the title line is `# <branch> against <base-ref>`, and the second line is
+`<review-dir>` in place of `<url>`. Where the work has no branch, put the short SHA of HEAD in
+place of `<branch>`.
 
 Assume no familiarity with the PR's domain: define jargon inline on first use — "a straddling trial (one that began on the old plan and ends after the new one starts)".
 
 Include **Scope** only where Step 2 narrowed the review. Name the team that owns the rest, and the number of files left out. Omit the line for a full review.
+
+Include **Notice** only where Step 1 printed one.
 
 Include **Existing discussion** only when the PR has comments, reviews, or inline comments; prior reviewers often supply the context you lack. In local mode, include it only where the caller gave a review log. List each entry of the log on one line: the review that raised it, its plan step, the finding, and its outcome.
 
