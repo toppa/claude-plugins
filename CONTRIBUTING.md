@@ -42,5 +42,6 @@ carries the evidence instead:
 | [`CLAUDE.md`](CLAUDE.md) | Which rules apply to each change, and which checks to run before a commit. |
 | [`docs/adr/`](docs/adr/) | Why a decision went one way, and which alternative lost. |
 | [`docs/upstream-divergences/`](docs/upstream-divergences/) | What a derived skill cut, changed, or added on purpose, compared with its upstream. |
+| [`docs/skill-review.md`](docs/skill-review.md) | How to review a skill for procedures that a purpose can replace. |
 | [`docs/upstream-sync.md`](docs/upstream-sync.md) | How to check a derived skill against its upstream, and how to take an upstream change. |
 | [`scripts/check-skills.rb`](scripts/check-skills.rb) | Which properties the checker asserts. |
