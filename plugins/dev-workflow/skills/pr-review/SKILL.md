@@ -72,49 +72,11 @@ out. Step 5 compares each finding with them.
 
 Call the result `<clone>`, its parent directory `<parent>`, and the remote that matched `<remote>`.
 
-**Find `<review-dir>`, or build it.** The review reads one directory, called
-`<review-dir>`. You **find** it where a directory already sits on the PR head, and you
-**build** it as a worktree otherwise. Step 8 tears down a built one and leaves a found
-one alone, so carry the word through.
-
-`git -C <clone> worktree list` names every directory `<clone>` has, itself included. A
-candidate is one whose branch is `headRefName`. You have **found** `<review-dir>` when
-`git -C <candidate> rev-parse HEAD` equals `headRefOid`.
-
-Compare against `headRefOid` and never against `<remote>/<branch>`. That ref is local,
-and it moves only on a fetch, so a stale one reports agreement with code that moved on.
-
-**Build** instead where any of these holds:
-
-1. `isCrossRepository` is true. A fork's head branch is often `main` or `patch-1`, and a
-   local branch of that name is a different branch.
-2. No candidate sits on `headRefName`.
-3. `git -C <candidate> status --porcelain --untracked-files=no` returns a line. The
-   review would read the user's edits and not the PR. Step 5 reads outside the diff, so
-   a dirty caller breaks a steelman as surely as a dirty hunk does.
-4. The candidate is ahead of the PR head, or diverged from it.
-5. The candidate is behind the PR head, and the user declines the fast-forward.
-
-Check them in that order, and stop at the first that holds. A found `<review-dir>`
-settles conditions 4 and 5 already, because a HEAD equal to `headRefOid` is neither
-ahead of it nor behind it. So a found one reaches no fetch at all.
-
-The first three need no network, and a dirty candidate is out before any sync is
-considered. Conditions 4 and 5 need the PR head locally, so fetch it and measure the
-gap:
-
-```bash
-git -C <candidate> fetch <remote> refs/pull/<num>/head
-git -C <candidate> rev-list --left-right --count HEAD...FETCH_HEAD
-```
-
-The counts read `<ahead> <behind>`. Report them, because a diverged candidate usually
-means the author force-pushed. Offer `git -C <candidate> merge --ff-only FETCH_HEAD`
-where the candidate is behind only. Do not offer a sync for an ahead or a diverged
-candidate, because only `git reset --hard` closes that gap, and it destroys the user's
-commits.
-
-`FETCH_HEAD` holds no ref, so this path creates nothing that Step 8 has to remove.
+**Find `<review-dir>`, or build it.** The review reads one directory, which must hold exactly the
+PR's code. You **find** it where a worktree of `<clone>`, or `<clone>` itself, has `headRefOid`
+as its HEAD and no edit to a tracked file. Otherwise you **build** it. Compare with `headRefOid`
+and not with `<remote>/<branch>`, because that ref moves only on a fetch. Step 8 removes a built
+one and leaves a found one alone, and a worktree under `.pr-reviews/` is always a built one.
 
 **Build the worktree beside the clone.** `<parent>` keeps the worktree on
 the clone's filesystem, so the two share an object store. Beside, and not inside: a
@@ -154,7 +116,7 @@ checked out, also count its edited and untracked files:
 
 ```bash
 git -C <clone> rev-list --count <headRefOid>..refs/heads/<headRefName>
-git -C <candidate> status --porcelain --untracked-files=all
+git -C <worktree> status --porcelain --untracked-files=all
 ```
 
 Where either count is more than zero, print this **notice** now, before the review, and
@@ -524,8 +486,7 @@ git -C <clone> update-ref -d refs/pr-review/<num>
 In local mode, a built `<review-dir>` has no ref of its own, so
 `git -C <clone> worktree remove <review-dir>` is the whole removal.
 
-Where you **found** `<review-dir>`, remove nothing, and say so. Name the branch and the two
-SHAs where a fast-forward ran, because that moved a branch of theirs.
+Where you **found** `<review-dir>`, remove nothing, and say so.
 
 **Done when:** you either removed a built `<review-dir>` or told the user that a found one
 needed no removal.
