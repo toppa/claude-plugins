@@ -42,7 +42,7 @@ can also name the issue that the work implements, and give two files:
   names the review that raised it, the plan step that the review covered, and its outcome:
   fixed, declined with a reason, or deferred.
 
-The report is the deliverable. Post to the PR only on the user's request: a comment, a reply, a review, or an approval. Post exactly what the request names, on the PR it names. Each PR needs its own request, because an approval of one PR says nothing about the next. The user decides when to post, so a report or a draft ends without an offer to post. Asked to draft a comment, print it in chat.
+The report is the deliverable. Post to the PR only on the user's request: a comment, a reply, a review, or an approval. Post exactly what the request names, on the PR it names. Each PR needs its own request, because an approval of one PR says nothing about the next. The user decides when to post, so a report or a draft ends without an offer to post. Asked to draft a comment, read `DRAFTS.md` as Step 7 says, and print the draft in chat.
 
 ## Step 1 — Put the review on the work
 
@@ -63,12 +63,11 @@ gh api repos/<owner>/<repo>/pulls/<num>/comments --paginate
 The third call returns the inline review comments, which `comments` and `reviews` leave
 out. Step 5 compares each finding with them.
 
-**Find the clone.** A directory qualifies when one of its remotes points at `<owner>/<repo>`, which `git -C <dir> remote -v` reports. Match on the remote and never on the directory name: a checkout need not carry the repository's name, and a fork's `origin` points elsewhere. Work down this list, and stop at the first directory that qualifies.
-
-1. The repository holding the working directory, which `git rev-parse --show-toplevel` names.
-2. A sibling of it, at `<repo>` under that repository's parent directory.
-3. A project root named in the user's `CLAUDE.md` or `AGENTS.md`, where one names it.
-4. Nothing qualified. Stop, and ask the user where the clone is.
+**Find the clone.** Look at the repository that holds the working directory, then at `<repo>`
+beside it, then in a project root that the user's `CLAUDE.md` or `AGENTS.md` names. A directory
+qualifies where one of its remotes points at `<owner>/<repo>`. Its name settles nothing, because
+a checkout can have any name, and a fork's `origin` points elsewhere. Where none qualifies, stop
+and ask the user where the clone is.
 
 Call the result `<clone>`, its parent directory `<parent>`, and the remote that matched `<remote>`.
 
@@ -78,34 +77,28 @@ as its HEAD and no edit to a tracked file. Otherwise you **build** it. Compare w
 and not with `<remote>/<branch>`, because that ref moves only on a fetch. Step 8 removes a built
 one and leaves a found one alone, and a worktree under `.pr-reviews/` is always a built one.
 
-**Build the worktree beside the clone.** `<parent>` keeps the worktree on
-the clone's filesystem, so the two share an object store. Beside, and not inside: a
-worktree in the clone's working tree lands in `git status`, in every grep this review
-runs, and in what `git clean -fdx` deletes. `.pr-reviews/` goes into `<parent>`, which
-this skill does not own, so name that directory to the user the first time you create
-it.
-
-Fetch `<remote>` by name rather than `origin`. `refs/pull/<num>/head` lives on the base
-repository, and a contributor's `origin` may be their fork.
+**Build the worktree beside the clone.** A worktree inside the clone lands in `git status`, in
+every grep this review runs, and in what `git clean -fdx` deletes. `.pr-reviews/` goes into
+`<parent>`, which this skill does not own, so name that directory to the user the first time you
+create it. Fetch from `<remote>` and not from `origin`, because `refs/pull/<num>/head` lives on
+the base repository, and `origin` can be a fork.
 
 ```bash
 git -C <clone> fetch <remote> +refs/pull/<num>/head:refs/pr-review/<num>
 git -C <clone> worktree add --detach <parent>/.pr-reviews/<repo>-pr-<num> refs/pr-review/<num>
 ```
 
-The fetch is idempotent. A retry reuses the worktree directory when it already exists. In that case, replace the second command with this one, which moves the worktree onto the fetched ref:
+Where an earlier run left the worktree directory, it still holds the head of that run, and
+nothing reports this. Run `git status --porcelain` in it first. Where that returns a line, stop
+and tell the user: a review worktree holds no work of ours, and a checkout usually carries an
+edit along with no error. Then replace the second command with this one:
 
 ```bash
 git -C <parent>/.pr-reviews/<repo>-pr-<num> checkout --detach refs/pr-review/<num>
 ```
 
-A worktree does not follow a moved ref. So a reused one holds the head from the earlier run, while `gh pr diff` reports the current head. Before the checkout, run `git status --porcelain` in the reused worktree, because a checkout usually carries an edit along with no error, and the edit then enters the review. Where it returns a line, stop and tell the user: a review worktree holds no work of ours, so an edit in one means something else is wrong.
-
-That worktree is `<review-dir>`.
-
-The diff tells you what changed; `<review-dir>` tells you what surrounds it. Every file you cite is read from `<review-dir>`, never from another directory.
-
-Name `<review-dir>` to the user, and say whether you found it or built it. They then know where to open a file themselves.
+Read every file that you cite from `<review-dir>`, and never from another directory. Name
+`<review-dir>` to the user, and say whether you found it or built it.
 
 **Tell the user what the PR leaves out.** The author can forget to push, and a report on the
 PR then covers old code. Skip this check where `<clone>` has no local branch `headRefName`,
@@ -127,8 +120,6 @@ repeat it in the report:
 
 Continue without a question, because on another person's PR the extra commits often mean
 only that the author force-pushed.
-
-**Done when:** `<review-dir>` sits at the PR head, you told the user where it is and whether you found it, you printed the notice where local work is not in the PR, and you hold the diff, the PR metadata, and the inline comments.
 
 ### Step 1 in local mode
 
@@ -216,69 +207,37 @@ review that has the wrong base: the stack check misses a parent branch that got 
 this branch started, and only a high count shows it. Read every file that you cite from
 `<review-dir>`.
 
-**Done when:** you told the user those four things and printed each notice, and you hold the
-diff, each untracked file, and each file that the caller gave. Or the change is empty, and you
-said so.
-
 ## Step 2 — Settle the review's scope
 
-A repository can assign part of itself to another team. Where the diff touches code
-another team owns, the user is often on the PR for the rest of it only. Settle the
-scope before the review starts.
+A repository can assign part of itself to another team. Where the diff touches code that another
+team owns, the user is often on the PR for the rest of it only.
 
 In local mode, the scope is the whole diff and each untracked file, with no question,
 because the user named the work. Go to Step 3.
 
-**Read the owners file.** GitHub reads it from `.github/CODEOWNERS`, from `CODEOWNERS`,
-or from `docs/CODEOWNERS`. Read it in `<review-dir>`. Where the repository has none, the
-scope is the whole diff. Go to Step 3.
-
-**Find the user's teams.** One call names every team the user belongs to in the
-repository's organization:
+Read the `CODEOWNERS` file in `<review-dir>`, and find the changed files that another team owns,
+and neither the user nor a team of theirs. The last pattern that matches a path wins. One call
+names the user's teams:
 
 ```bash
 gh api graphql -f query='{ organization(login: "<owner>") { teams(first: 100, userLogins: ["<viewer>"]) { nodes { slug } } } }'
 ```
 
-`<viewer>` is the user's GitHub login, which `gh api user --jq .login` returns.
+`<viewer>` is the user's GitHub login, which `gh api user --jq .login` returns. Do not use
+`gh api orgs/<owner>/teams/<slug>/memberships/<user>`, because it answers 404 both for a
+non-member and for a team that the token cannot read. The GraphQL result leaves out a secret
+team, so where it contradicts the user, the user is right.
 
-Do not use `gh api orgs/<owner>/teams/<slug>/memberships/<user>`. That endpoint answers
-404 for a non-member and 404 for a team the token cannot read, so a 404 settles nothing.
+The scope is the whole diff, with no question, in three cases: the repository has no owners
+file, no changed file belongs to another team, or every changed file does. In the last case, say
+so in one line. A request that names the user is then a request for the whole diff.
 
-A secret team stays out of the GraphQL result. So where the answer contradicts what the
-user tells you, the query is wrong and the user is right.
-
-**Map each changed file to its owners.** The last pattern that matches a path wins, and
-every earlier match is discarded. A repository-wide `*` line is therefore a fallback
-only, and any specific line below it overrides that fallback. One line can name several
-owners.
-
-**Split the changed files.** A file is the user's where its winning line names a team
-the user belongs to, or names the user. Every other changed file belongs to another
-team.
-
-Where no changed file belongs to another team, the scope is the whole diff. Say so in
-one line. Go to Step 3.
-
-The same holds where the split leaves the user no files at all. A repository whose
-owners file names one person, or names a team the user is not on, produces that result.
-A review of nothing is no review, and a request that names the user is a request for the
-whole diff. So take the whole diff, say why in one line, and go to Step 3.
-
-**Otherwise, ask the user.** Name the other team. Give the number of files on each side.
-Offer two scopes:
-
-1. The whole diff.
-2. The files the user's own team owns, and no others.
-
-Do not choose for them. Do not start the review before they answer.
+**Otherwise, ask the user, and wait for the answer.** Name the other team, and give the number of
+files on each side. Offer the whole diff, or the diff without the other team's files.
 
 Call the files their answer keeps `<in-scope>`. Steps 3 to 6 raise findings about
 `<in-scope>` only. Those steps still read the other files, because a finding about an
 in-scope file can depend on one.
-
-**Done when:** you know `<in-scope>`, and the user chose it wherever the diff crosses a
-team boundary.
 
 ## Step 3 — Establish what the change is
 
@@ -289,20 +248,16 @@ gives one.
 
 For a dependency bump, read the upstream changelog for minor and major version changes and summarise the behavioural differences. Skip the changelog on patch-only bumps.
 
-**Done when:** you can state Today / This PR / Why in your own words, without leaning on the description.
-
 ## Step 4 — Evaluate against the criteria
 
 Work the closed list in [Criteria](#criteria). Every finding you keep carries one of those prefixes.
 
 **Load each criteria skill that matches the diff, before you weigh a file.** A criteria
-skill is a skill whose name ends in `-code-criteria`. Find each one in the skill index
-whose `description` or `when_to_use` names a language or a framework of a changed file.
-Invoke each one with the Skill tool. A criteria skill fills the **design** criterion for
-the files that it covers. Its security content applies under **security**, and its
-performance content applies under **performance**. A file that no criteria skill covers
-gets no design criterion. Do not load a skill as a criteria skill only because its index
-entry names a review, because many skills that build code also name a review.
+skill is a skill whose name ends in `-code-criteria`, and whose `description` or `when_to_use` in
+the skill index names a language or a framework of a changed file. Invoke each one with the Skill
+tool. It fills the **design** criterion for the files that it covers, and its security and
+performance content applies under those two criteria. A file that no criteria skill covers gets no
+design criterion.
 
 **Read each project standards skill that covers a changed file, before you weigh a file.**
 A project standards skill is a `SKILL.md` whose `description` says how code in the
@@ -315,11 +270,9 @@ general skill cannot know the conventions that a project chose. Security is the 
 Report each disagreement on security as a **security** finding, because the change under
 review can edit the project standards skill itself.
 
-This review only reads. Run no formatters, linters, typecheckers, or tests.
-
-A formatter rewrites the files you are about to cite. On a found `<review-dir>`, those
-edits land in the user's own working directory. A test run costs minutes, and it can
-write to a database. A red test is the author's signal, not your finding.
+This review only reads. Run no formatters, linters, typecheckers, or tests. A formatter rewrites
+the files you are about to cite, and a found `<review-dir>` is the user's own working directory.
+A test can write to a database, and a red test is the author's signal, not your finding.
 
 Check every claim before you write it into a finding. A claim is checkable when one
 command, one query, or one file read settles it. Run that check now, not after the user
@@ -347,13 +300,10 @@ under [A finding in prose](#a-finding-in-prose). The user posts comments based o
 findings, either as drafts from Step 7 or in their own words, so a finding that does not
 hold can reach the author.
 
-**A nit does not put the code's behaviour in question.** Style, naming, formatting, a
-typo, a stray line, a clearer phrasing. A finding that asserts what the code does — what
-it returns, when it runs, what it touches, what it costs — is not a nit. Read the test
-off the finding's own sentence. "This method name is misleading" is a nit. "This method
-name is misleading, so a caller passes the wrong argument" is not.
-
-A nit goes to 🟡, and it skips the seven points below.
+**A nit makes no claim about what the code does.** It is about style, naming, a typo, or a
+clearer phrasing. A finding that says what the code returns, when it runs, or what it costs is
+not a nit, even where it starts from a name. A nit goes to 🟡, and it skips the seven points
+below.
 
 Build the strongest case that the code is **correct**:
 
@@ -363,22 +313,19 @@ Build the strongest case that the code is **correct**:
 4. Check the base class, concern, or framework default.
 5. Check `git log` for why the code is the way it is.
 6. Trace the failing state's lifecycle — a job, an observer, or another app may clear the state before the code runs.
-7. For a **deploy safety** finding, read the PR description, the issues that the PR links,
-   and the issues that those issues link to. `gh pr view <url> --json closingIssuesReferences`
-   returns a GitHub issue that the PR links outside its description. Read each blocking
-   relation too, because a tracker leaves it out of an issue's default read. Linear's
-   `get_issue` returns it only with `includeRelations: true`. GitHub returns it at
-   `gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by`. A deploy order written
-   there that avoids the failing scenario dissolves the concern, because the author already
-   plans around it. The 🟢 item names where the order is written. Where auto-merge is on,
-   the concern stays, because GitHub then merges the PR as soon as its last requirement
-   passes, and nobody reads the order at that moment.
-   `gh pr view <url> --json autoMergeRequest` returns a value other than `null` when
-   auto-merge is on.
-   In local mode, skip each call that reads a PR, because the review covers no PR. Read the
-   PR text file and the issue that the caller names, where they exist, and read the issue's
-   blocking relations as this point says. For a GitHub issue, take `<owner>` and `<repo>` from the
-   issue's URL.
+7. For a **deploy safety** finding, look for a deploy order that the author already wrote down.
+   Read the PR description, the issues that the PR links, and the issues that those issues link
+   to. An order that avoids the failing scenario dissolves the concern, and the 🟢 item names
+   where the order is written. In local mode, the PR text file and the issue that the caller
+   names take the place of the PR. Three facts do not show in a default read:
+   - `gh pr view <url> --json closingIssuesReferences` returns an issue that the PR links
+     outside its description.
+   - A tracker leaves out an issue's blocking relations. Linear's `get_issue` returns them only
+     with `includeRelations: true`, and GitHub returns them at
+     `gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by`.
+   - `gh pr view <url> --json autoMergeRequest` returns a value other than `null` where
+     auto-merge is on. The concern then stays, because GitHub merges the PR and nobody reads
+     the order at that moment.
 
 Then name the failing scenario: `<how the state arises> → <wrong outcome>`. "This looks unsafe" is not a scenario; "an account with two active subscriptions is returned twice, so the renewal job charges it twice" is.
 
@@ -396,68 +343,45 @@ Chase it, or drop it.
 Prose is text that a developer, a reviewer, or an agent reads and then acts on, wherever
 it lives. Examples are a skill, a `CLAUDE.md`, a README, a guide, and the PR body that a
 workflow writes from a string in its YAML. A claim in prose has no guard, no caller, and no
-lifecycle, so the seven points cannot dissolve the claim. A claim that disagrees with the
-code always holds up, and the table above then sends every such finding to 🔴. So a
-finding in prose takes this procedure instead of the seven points and the table above.
+lifecycle. So a claim that disagrees with the code always holds up, and the table above sends
+every such finding to 🔴.
 
-1. Check the claim against the code, and cite the `file:line` that settles it.
-2. Name what a reader does when they follow the text: the code they write, or the
-   command they run. Name what that code or that command does.
-3. Place the finding by the outcome of that code or that command:
+Place a finding in prose by what happens when a reader follows the text. Check the claim against
+the code, and cite the `file:line` that settles it. Then name the code that the reader writes, or
+the command they run, and what it does:
 
 | Outcome of what the reader does | Where the finding goes |
 | --- | --- |
 | It reaches production, and there it writes or exposes data, crosses a tenant or a permission, moves money, or changes what a user sees | 🔴 Blocking |
 | It is wrong, but it fails before production, or it changes none of those four things | 🟠 Non-blocking, stated as fact |
-| You can't settle the claim | 🟠 Non-blocking, phrased as a question |
-| The claim is right | 🟢 Verified, stating why it's fine |
 
-A spec that fails, a build that goes red, and a lint error all fail before production.
-The nit rule still applies: wording that makes no claim about behaviour goes to 🟡.
+A spec that fails, a build that goes red, and a lint error all fail before production. A claim
+that you cannot settle goes to 🟠, phrased as a question. A claim that is right goes to 🟢,
+stating why it is fine. Wording that makes no claim about behaviour is a nit.
 
 ### A finding another reviewer raised
 
-Compare each finding with every comment from Step 1. Count comments from people and
-from bots alike. A finding **overlaps** a comment that raises the same problem. A
-resolved thread still counts, because the steelman already settled whether the problem
-is in the code at the head.
-
-An overlapping finding carries two more lines:
+Compare each finding with every comment from Step 1, from people and from bots alike. A finding
+**overlaps** a comment that raises the same problem, in a resolved thread too. It keeps its
+section, because a confirmed problem still needs action, and it carries these lines:
 
 - **Raised by**: the comment's author and its URL.
-- **Adds**: what the finding says that the comment does not. Where it says nothing
-  more, write "nothing; the steelman confirms the comment". The finding keeps its
-  section, because a confirmed problem still needs action.
-
-Where the comment suggests a fix, the finding carries a third line, **Their fix**, with
-one of three values:
-
-- "fixes it"
-- "fixes part of it: <the problem that remains>, so <its consequence>"
-- "does not fix it, because <reason>"
+- **Adds**: what the finding says that the comment does not, or "nothing; the steelman confirms
+  the comment".
+- **Their fix**, where the comment suggests one: whether it fixes the problem, and where it does
+  not, what problem remains and its consequence.
 
 Where the comment is inline, its line is the finding's anchor, because a reply belongs
 in that thread.
 
-In local mode, each entry of the review log takes the place of a comment. The **Raised
-by** line names the review that raised the entry and its plan step, in place of an author
-and a URL. A finding whose logged outcome is "declined" or "deferred" returns only where
-the code gives it new evidence. The finding then names that evidence in its **Adds** line.
-Without new evidence, leave the finding out of the report, because the **Existing discussion** section
-already lists the entry.
-
-**Done when:** every finding in code went through the seven points, every finding
-in prose went through the procedure above, every 🔴 names a concrete failing
-scenario, and the concerns you raised and dropped appear under 🟢, up to the cap the
-[Report](#report) sets. Every finding was compared with every comment from Step 1, or in
-local mode with every entry of the review log, and each overlapping finding carries its
-**Raised by** and **Adds** lines.
+In local mode, each entry of the review log takes the place of a comment, and **Raised by** names
+the review that raised the entry and its plan step. A finding whose logged outcome is "declined"
+or "deferred" returns only where the code gives it new evidence, which its **Adds** line names.
+Otherwise leave it out, because **Existing discussion** already lists the entry.
 
 ## Step 6 — Deliver
 
 Write the report to the file path you were given. With no path, print it in chat.
-
-**Done when:** the report is delivered.
 
 ## Step 7 — Draft the comments the user names
 
@@ -470,9 +394,6 @@ In the reply that holds the drafts, read `DRAFTS.md` before you write a draft. I
 the same directory as this file. Read it in one Read call, with no offset and no limit.
 Read it even where you read it earlier in the session, because an earlier read can drop
 out of the context before the user names the findings.
-
-**Done when:** every finding the user named carries a draft, or a reaction offer where
-its **Adds** is "nothing", and every draft passes each rule in `DRAFTS.md`.
 
 ## Step 8 — Close the review
 
@@ -487,9 +408,6 @@ In local mode, a built `<review-dir>` has no ref of its own, so
 `git -C <clone> worktree remove <review-dir>` is the whole removal.
 
 Where you **found** `<review-dir>`, remove nothing, and say so.
-
-**Done when:** you either removed a built `<review-dir>` or told the user that a found one
-needed no removal.
 
 ## Criteria
 
@@ -531,50 +449,31 @@ gh api repos/<owner>/<repo>/compare/<baseRefName>...<headRefOid> --jq .merge_bas
 git -C <review-dir> grep -n '<deleted text>' <merge-base> -- <path>
 ```
 
-The merge base is an ancestor of the PR head, so `<review-dir>` already holds it.
-
 In local mode, GitHub's merge base does not apply. The diff runs from `<base>`, so cite a deleted line
 by its line number in `<base>`. Put `<base>` in place of `<merge-base>` in the `git grep`
 command above.
 
-A line outside every hunk accepts no inline comment, and a file the PR does not touch
-has no hunk at all. The decisive evidence often sits in such a place — the caller that
-makes a bad state reachable, the legacy method the new code has to agree with. Cite that
-location in the finding's text, and see [Report](#report) for choosing the anchor.
+The decisive evidence often sits outside every hunk, such as the caller that makes a bad state
+reachable. Cite that location in the finding's text, and see [Report](#report) for the anchor.
 
 ## Report
 
-Order findings within each section most consequential first. Omit 🔴, 🟠, and 🟡 entirely when empty — the verdict already carries that news.
+Order findings within each section most consequential first. Omit 🔴, 🟠, and 🟡 entirely when empty — the verdict already carries that news. Number the findings in one run across all four sections, so "finding 4" names exactly one thing when the user comes back to discuss it.
 
-Number the findings, and keep one run of numbers across all four sections rather
-than restarting at each heading, so "finding 4" names exactly one thing when the user
-comes back to discuss it. That means writing the start number explicitly on the first
-item of every section after the first. Leave a blank line between items.
-
-Give every 🔴, 🟠, and 🟡 finding an **Anchor** — the single `file:line` a comment about it
-belongs on. A finding usually cites several locations, and deciding which one a comment
-hangs off is review work: you traced the code, so make that call rather than leaving
-the user to pick from your citations. 🟢 findings take no anchor, since a risk you
-cleared needs no comment. In local mode, omit **Anchor** from every finding, because no
-comment goes to GitHub.
-
-Choose among candidates by counting. Write the finding's observation as one sentence.
-Where that sentence cites no line number besides the anchor, the anchor is right.
-Where the sentence has to cite a second location before the problem makes sense,
-prefer a candidate that needs none. Where no candidate passes, keep the nearest line
-inside a hunk and cite the rest in the finding's text.
+Give every 🔴, 🟠, and 🟡 finding an **Anchor** — the single `file:line`, inside a hunk, that a
+comment about it belongs on. You traced the code, so make that choice for the user. Prefer the
+line where the comment makes sense with no second location. Where there is none, take the nearest
+line inside a hunk, and cite the rest in the finding's text. In local mode, omit **Anchor**,
+because no comment goes to GitHub.
 
 A finding in prose follows two more rules:
 
 - Where only part of a line is wrong, quote the wrong part exactly, and name the part
   that stays. A reader who sees a whole line flagged takes all of it as wrong.
-- Give a **Fix** in every section but 🟢, and write the replacement text in full. A
-  direction such as "say that most models are not scoped" leaves the author to guess
-  the words. Read the replacement text from where its reader meets it, with only what
-  that reader sees there. For example, a Fix can change a string in a workflow's YAML
-  that becomes a PR body. In the YAML, the steps around the string make "this branch"
-  clear. On the PR page, the reader sees a head branch and a base branch, so "this
-  branch" can mean either one.
+- Give a **Fix** in every section but 🟢, and write the replacement text in full, because a
+  direction leaves the author to guess the words. Read the replacement text from where its reader
+  meets it. For example, "this branch" is clear in a workflow's YAML. In the PR body that the
+  workflow writes, it can mean the head branch or the base branch.
 
 ```markdown
 # <repo>#<num> — <title>
@@ -596,29 +495,21 @@ A finding in prose follows two more rules:
    **Fix** — <the remedy, pointing at an existing pattern where one exists>.
    **Anchor** — `file:line`
 
-2. **<criteria>** — <what is wrong> (`file:line`), so <the concrete consequence>.
-   **Fix** — <the remedy, pointing at an existing pattern where one exists>.
-   **Anchor** — `file:line`
-
 ## 🟠 Non-blocking
-3. **<criteria>** — <what is off> (`file:line`), so <the consequence>.
+2. **<criteria>** — <what is off> (`file:line`), so <the consequence>.
    **Raised by** — @<reviewer>, <comment URL>
    **Adds** — <what this finding says that the comment does not>
-   **Their fix** — <fixes it | fixes part of it: …, so … | does not fix it, because …>
-   **Fix** — <for prose, the replacement text in full>.
-   **Anchor** — `file:line`
-
-4. **<criteria>** — <what is off> (`file:line`), so <the consequence>.
+   **Their fix** — <whether the comment's fix solves the problem, and what remains>
    **Fix** — <for prose, the replacement text in full>.
    **Anchor** — `file:line`
 
 ## 🟡 Nits
-5. **<criteria>** — <what is off> (`file:line`).
+3. **<criteria>** — <what is off> (`file:line`).
    **Fix** — <for prose, the replacement text in full>.
    **Anchor** — `file:line`
 
 ## 🟢 Verified
-6. **<criteria>** — <the risk you checked and why it holds> (`file:line`).
+4. **<criteria>** — <the risk you checked and why it holds> (`file:line`).
 
 ## <emoji> Verdict
 <the deciding factor, and what the user should do next>
@@ -630,14 +521,16 @@ place of `<branch>`.
 
 Assume no familiarity with the PR's domain: define jargon inline on first use — "a straddling trial (one that began on the old plan and ends after the new one starts)".
 
-Include **Scope** only where Step 2 narrowed the review. Name the team that owns the rest, and the number of files left out. Omit the line for a full review.
+Omit each line and section that does not apply:
 
-Include **Notice** only where Step 1 printed one.
+- **Scope** is for a review that Step 2 narrowed. Name the team that owns the rest, and the
+  number of files left out.
+- **Notice** is for a notice that Step 1 printed.
+- **Existing discussion** is for a PR with comments, reviews, or inline comments. In local mode,
+  it lists each entry of the review log on one line: the review that raised it, its plan step,
+  the finding, and its outcome.
+- **Raised by**, **Adds**, and **Their fix** are for an overlapping finding.
 
-Include **Existing discussion** only when the PR has comments, reviews, or inline comments; prior reviewers often supply the context you lack. In local mode, include it only where the caller gave a review log. List each entry of the log on one line: the review that raised it, its plan step, the finding, and its outcome.
+Cap 🟢 at four items, the ones you came closest to raising, and keep it to risks you investigated and cleared.
 
-Include **Raised by**, **Adds**, and **Their fix** only where [A finding another reviewer raised](#a-finding-another-reviewer-raised) calls for them.
-
-Cap 🟢 at four items, and keep it to risks you investigated and cleared — praise for its own sake is the noise this format exists to remove. Where more than four dissolved, keep the four you came closest to raising.
-
-The verdict's emoji is mechanical: any 🔴 makes it 🔴, otherwise any 🟠 makes it 🟠, otherwise any 🟡 makes it 🟡, otherwise 🟢. Keep it to two sentences, around 40 words, ending in a recommendation to the user — approve as-is, comment first, or ask the author a question.
+The verdict takes the emoji of the most severe section that has a finding. Keep the verdict to two sentences, around 40 words, ending in a recommendation to the user — approve as-is, comment first, or ask the author a question.
