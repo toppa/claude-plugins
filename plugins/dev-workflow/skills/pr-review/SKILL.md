@@ -149,7 +149,7 @@ The fetch is idempotent. A retry reuses the worktree directory when it already e
 git -C <parent>/.pr-reviews/<repo>-pr-<num> checkout --detach refs/pr-review/<num>
 ```
 
-A worktree does not follow a moved ref. So a reused one holds the head from the earlier run, while `gh pr diff` reports the current head. The checkout exits 1 when the worktree carries a local edit. Stop there and tell the user: a review worktree holds no work of ours, so an edit in one means something else is wrong.
+A worktree does not follow a moved ref. So a reused one holds the head from the earlier run, while `gh pr diff` reports the current head. Before the checkout, run `git status --porcelain` in the reused worktree, because a checkout usually carries an edit along with no error, and the edit then enters the review. Where it returns a line, stop and tell the user: a review worktree holds no work of ours, so an edit in one means something else is wrong.
 
 That worktree is `<review-dir>`.
 
