@@ -54,11 +54,13 @@ create a tracker issue, before the user confirms that action.
    the issue with one event. It can pass 60 KB, measured 2026-12-07 on an issue with a
    deep stack, and the harness then saves it to a file. Read the fields that the
    decision needs from that file, such as `codeLocation`, `event.exceptions` and
-   `event.contexts`. Work in the main context, and start no subagent. **Read application
-   code at `origin/main`, and not in the working tree, because a local checkout can
-   lag.** Measured 2026-09-30: a checkout 283 commits behind still held the initializer
-   of the error monitor that the application used before Sentry. Run `git fetch`, then
-   read a file with `git show origin/main:<path>`.
+   `event.contexts`. Work in the main context, and start no subagent for the detail.
+   Measured 2026-11-25: a run that gave each issue a subagent cost about 1.4M tokens, and
+   the plain run cost about 300K. **Read application code at `origin/main`, and not in
+   the working tree, because a local checkout can lag.** Measured 2026-09-30: a checkout
+   283 commits behind still held the initializer of the error monitor that the
+   application used before Sentry. Run `git fetch`, then read a file with
+   `git show origin/main:<path>`.
 6. **Classify against the playbook.** Match every issue against the tracker map before
    you propose a task.
 7. **Report, grouped by proposed action.** Put the Sentry URL on every row. Name any
@@ -79,8 +81,7 @@ create a tracker issue, before the user confirms that action.
 9. **Record every decision on the issue.** `update_issue` takes a `reason`, and Sentry
    posts that text to the activity feed, so one call applies the status and records why.
    Use `add_issue_note` where the decision changes no status, as for a decision to leave
-   an issue alone. A task that waits for the user to file it changes no status either.
-   See "Where no tracker file applies" below.
+   an issue alone.
 10. **Report the backlog per project, then offer a sweep.** Query
     `is:unresolved environment:production` at `limit: 25` and `period: 90d`, sorted by
     frequency, after the writes of item 9. The issues that this run archived or resolved
@@ -129,18 +130,9 @@ that skill files a task at No priority otherwise. Where an application note carr
 `Where a Task Goes` section, its status overrides `tracker.status` for the tasks that
 section names.
 
-File each task as a Bug with the `write-issue` skill. That skill owns the title and
-the description. Supply these facts for its bug template:
-
-- **The impact**: who sees the error, and what it costs them.
-- **The current behavior and the expected behavior.**
-- **The steps to reproduce**, or the repro hypothesis where nobody reproduced it.
-- **The evidence**: the Sentry short id, the event count, the count of people affected,
-  the first and last seen dates, and the stack frame, the error class and the payload
-  facts that the fix needs.
-- **The labels**: the product label of the project, plus every label in
-  `tracker.labels`.
-- **Any second application** that the fix touches.
+File each task as a Bug with the `write-issue` skill. That skill owns the title, the
+description and the bug template. Add the product label of the project to the labels.
+Name any second application that the fix touches.
 
 After `write-issue` creates the issue:
 
@@ -226,17 +218,15 @@ No tracker file applies in three cases:
 - The profile names a tracker with no tracker file in this skill. Tell the user so.
 - No connected server serves the tracker.
 
-The run then changes at four points:
+The run then changes at three points:
 
-1. **The config holds no tracker keys.** A tracker file owns them, so the interview in
-   `references/configuration.md` asks no question for them.
-2. **Run items 1 and 2 build no tracker map, and they reconcile nothing.** Say so in the
+1. **Run items 1 and 2 build no tracker map, and they reconcile nothing.** Say so in the
    report, because the run did not check for an existing tracker issue.
-3. **Each task ends as Markdown for the user to paste**, as the write-issue skill's
+2. **Each task ends as Markdown for the user to paste**, as the write-issue skill's
    "Where no tracker file applies" section says. Above each task, name its error class
    and its culprit. Tell the user to search the tracker for both before they file the
    task, because the run could not search the tracker.
-4. **Leave the Sentry issue in the queue, because no tracker issue owns the error yet.**
+3. **Leave the Sentry issue in the queue, because no tracker issue owns the error yet.**
    The next run then drafts the task again, until the user files it. Run item 9 records
    the decision with `add_issue_note`, and the note says that the task waits for the user
    to file it. Where the user says in this run that they filed the task, archive the issue
@@ -258,9 +248,9 @@ The run then changes at four points:
   because it takes two to five minutes and it consumes credits.** Offer it instead.
 - **Load a Sentry tool with `ToolSearch` first. Reach it through `execute_sentry_tool`
   only where `ToolSearch` finds nothing, because the connector has served the same tool
-  both ways.** `get_issue_activity`, `add_issue_note` and `link_issue` were once catalog
-  tools that only `execute_sentry_tool` reached. Measured 2026-11-25: `ToolSearch` loaded
-  all three as top-level tools, and the session offered no `execute_sentry_tool` at all.
+  both ways.** Measured 2026-11-25: `ToolSearch` loaded `get_issue_activity`,
+  `add_issue_note` and `link_issue` as top-level tools, and the session offered no
+  `execute_sentry_tool` at all.
   `search_sentry_tools` returns the schema of a catalog tool. `add_issue_note` takes the
   note as `text`. Where `ToolSearch` and `search_sentry_tools` both find nothing, report a
   missing connection rather than a Sentry outage, and point the user at "What a run
@@ -326,10 +316,9 @@ three more rules.
   waits for the next run.
 - **A bullet is a tell, a reading and a source, in that order.** The tell is how a run
   recognises the class: the error class, the culprit, the message, or a property of the
-  event. The reading is what the class means, and what the run does with it. Write the
-  three parts as plain sentences, with no labels. Name a tracker issue in a bullet only
-  where it owns the class, because proof rule 2 retires the bullet when that issue is
-  Done.
+  event. The reading is what the class means, and what the run does with it. Name a
+  tracker issue in a bullet only where it owns the class, because proof rule 2 retires
+  the bullet when that issue is Done.
 - **No near-duplicate.** A new bullet fails where a bullet in that section already names
   the same error class with the same culprit type. The note's "How to Read a Sentry
   Issue Here" section defines the culprit types. Replace the existing bullet instead.

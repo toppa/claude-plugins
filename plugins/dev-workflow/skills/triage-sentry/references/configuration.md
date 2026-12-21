@@ -125,11 +125,10 @@ The user invokes the skill and states the change in the same message:
    `~/.claude/data/dev-workflow/triage-sentry/apps/<slug>.md`. Copy the headings of an
    existing note, and mark each one `(derived)`, `(open)` or `(closed)`. **Do not leave
    a heading unmarked, because the maintenance rules in `SKILL.md` read that marker.**
-4. Check `playbook.md` against the new platform.
 
-Step 4 matters for a platform the playbook does not cover. The playbook's rules come
-from the triage of a web backend and of one browser project. A mobile application or a
-queue-only service needs its own noise patterns first.
+The playbook's rules come from the triage of a web backend and of one browser project.
+For another platform, such as a mobile application or a queue-only service, tell the user
+which rules do not fit it.
 
 **To remove a project**, delete its entry from `projects`. Leave its application note on
 disk. The project may return, and the note costs nothing where it sits.

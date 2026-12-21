@@ -165,12 +165,8 @@ refuses a second Linear link on one issue.
    with `delete_attachment`. The Sentry unlink does not remove it.
 
 Where step 3 fails, the Sentry issue has no link. So report the unlinked Sentry issue at
-once, with the fallback above. Measured 2026-09-30 on STOREFRONT-3F, with the Sentry REST
-unlink: Linear added no attachment to REL-408, the surviving issue. Measured 2026-10-07 on
-three links moved from REL-157 to REL-405, with the Sentry REST unlink: Linear added the
-attachments to REL-405, and the REST unlink left them on REL-157. The 2026-09-30 case was a
-Duplicate, where Linear moves the attachment itself. Measured 2026-10-21: `unlink_issue`
-also left the attachment on the old Linear issue.
+once, with the fallback above. Measured 2026-10-21: `unlink_issue` left the attachment
+on the old Linear issue.
 
 ### Archive a linked issue
 
@@ -261,9 +257,9 @@ ends in `/issues/<numeric id>/`, so add each such id to the row. The description
 most links, and the attachment holds them. Measured 2026-12-07: of the 39 rows in the set
 with a product label in scope, 5 named a Sentry id in the listed description. One open row
 named none, and only its attachment showed the link that moved it from Done back to
-Triage. So expect about 40 calls. One of the 39 rows belonged to another team, so the read
-follows the product label, and not `tracker.team`. A row of another product keeps only the
-short ids of projects in scope from its description.
+Triage. One of the 39 rows belonged to another team, so the read follows the product
+label, and not `tracker.team`. A row of another product keeps only the short ids of
+projects in scope from its description.
 
 After this read, drop each row that still names no Sentry id, because the run has no Sentry
 issue to compare it with.
@@ -301,8 +297,7 @@ between two runs. A mismatch that closes outside the window is lost for good.
    `resourceId`. Where the result names a project outside the scope, drop the id. Measured
    2026-12-07: a numeric id there returned its issue.
 2. **The link, per issue.** Read `get_issue_activity`. A `create_issue` entry with
-   `provider: "Linear"` is a link, and its `data.location` holds the Linear URL. The
-   read is about 3 KB for an issue with a few notes.
+   `provider: "Linear"` is a link, and its `data.location` holds the Linear URL.
 3. **The last event, per Done row that Sentry did not resolve.** `search_issues` gives
    the last seen time as relative text, such as "9 hours ago", and that cannot settle
    the order of two times. So call `search_issues` with the project of the issue as
