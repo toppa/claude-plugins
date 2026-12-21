@@ -13,6 +13,7 @@ allowed-tools:
   - Glob
   - WebFetch
   - AskUserQuestion
+  - Skill
 metadata:
   upstream_repo: none
   origin: >-
@@ -69,13 +70,8 @@ A bot approval counts as one of the two, because a repository can count it towar
 required approvals. Two bot approvals leave the PR in the first table, because no person
 has approved it. Whether a bot's approval is enough for a PR is the user's call, so show who
 approved and leave that judgment to them. A stale approval describes code that no longer
-exists, so an approval below the head does not count. A contested PR is the opposite of a
-covered one, so a request for changes cancels the approval count. It does not cancel the
-team condition, because a request for changes does not make the request yours.
-
-Count the approvals rather than read `reviewDecision`. A repo that requires one approval
-reports `APPROVED` after one person looks at the PR. So that field marks most open PRs
-and separates none of them, and the query does not fetch it.
+exists, so an approval below the head does not count. A request for changes cancels the approval
+count, and not the team condition, because it does not make the request the user's own.
 
 ### Mark the `#` cell and the Reviews cell
 
@@ -98,9 +94,6 @@ Both tables have the Reviews column. Leave the cell empty where a PR has none of
 Give every row as many cells as the header, because a longer row breaks the whole table.
 Keep the number first in the `#` cell, so the column still sorts by eye. Under each table,
 say in prose what each mark in it means.
-
-A set-aside row states its own reason: 👥 means the team, and two or more approvals with a
-🧑 and no ❌ mean the approvals. No 👥 reaches a row in the first table.
 
 ### Number the rows, and confirm the clones
 
@@ -134,15 +127,8 @@ clone stops that PR. Keep its row, and mark it ⚠️.
 Omit the set-aside table when nothing is set aside. Where every PR is set aside, say the
 first table is empty, and print no empty table.
 
-Then stop. The user sets the order, and names any set-aside PR they still want. They may
-take the first table as it stands, skip rows, or move one to the front. Keep the Step 1
-numbers whatever order they pick.
-
-A set-aside PR the user declines returns next session. Step 1 rebuilds the queue from
-GitHub, and it keeps no record of the decision.
-
-**Done when:** every PR the query returned has a row in one of the two tables, every mark's
-meaning is stated under its table, and the user named the order.
+Then stop, and wait for the user to set the order. They may skip a row, move one to the front, or
+name a set-aside PR that they still want. Keep the Step 1 numbers whatever order they pick.
 
 ## Step 2 — Work the queue, one PR at a time
 
@@ -157,8 +143,8 @@ Take the PRs in the order the user set, one at a time:
    `gh pr view <url> --json state,mergedAt,reviewRequests`. The Step 1 table is a
    snapshot, and a PR can merge, close, or drop the request on the user after it. A
    merge does not clear the review request, so check `state` too. Where the state is not
-   `OPEN`, or no request names the user, tell the user what changed. Ask before you
-   review it.
+   `OPEN`, or the request from the Step 1 table is gone, tell the user what changed. Ask
+   before you review it.
 3. Read all of the `pr-review` skill's `SKILL.md` in one Read call, with no offset and no
    limit. Read it again for every PR, because an earlier read can drop out of the
    context in a long queue.
@@ -170,13 +156,6 @@ Take the PRs in the order the user set, one at a time:
    review down as the `pr-review` skill's Step 8 says.
 7. Name the next PR with its file count and ±.
 
-The queue prunes itself. A submitted review clears GitHub's review request, so a PR the
-user acted on drops out of the Step 1 query. A PR the user deferred stays in it, and
-they say to skip that one.
-
-So a restart loses no queue state. Re-running Step 1 rebuilds the queue from GitHub.
-Offer the user a fresh session at any pause, and offer it again whenever the session
-runs long.
-
-**Done when:** every PR the user kept in the queue has a report in chat, or the user
-ended the session.
+A submitted review clears GitHub's review request, so Step 1 rebuilds the queue from GitHub and a
+restart loses nothing. Offer the user a fresh session at any pause, and offer it again whenever
+the session runs long.

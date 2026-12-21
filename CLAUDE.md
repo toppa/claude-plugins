@@ -87,6 +87,7 @@ and this rule sits on top of it.
   a completion check, or a format only where an agent that knows the purpose still makes a
   mistake that nothing shows. A fact that the agent cannot work out alone, and that a test
   found, also stays. ADR [0018](docs/adr/) records why, for the guide.
+  `docs/skill-review.md` says how to review an existing skill against this rule.
 - **A threshold or a limit that a reader acts on says where it comes from: an external
   source, or a house heuristic.** A reader applies the two differently. `rspec-let` is
   the model: Rule 1 labels 3 a house heuristic with no external source, and Rule 2
