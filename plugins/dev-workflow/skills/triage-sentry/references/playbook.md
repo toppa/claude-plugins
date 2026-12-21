@@ -151,7 +151,7 @@ This rubric ranks a task. Use the first row that matches.
 
 | Priority | When |
 |---|---|
-| Urgent | An active security exploit, data loss or corruption, or a broad outage |
+| Urgent | An active security exploit, broad data loss or corruption, or a broad outage |
 | High | The issue is on fire. Real users cannot complete a core flow now, such as auth, billing or payouts |
 | Medium | Real users hit it every week in a core flow. They lose money, data or access, and no workaround exists |
 | Low | Real users hit it, and the harm is real but minor or rare |
@@ -171,13 +171,15 @@ is a lead toward a test session, and a test session is not that proof. Measured
 pricing page and a customer who left without paying. That is the proof this rule asks for.
 
 **For a single occurrence, the proof is necessary, and it does not earn a task on its
-own.** Count occurrences, and not events, because one job and its retries are one
-occurrence. Report the impact. Report how often the code path runs and how often it
-fails, as the evidence that the defect can occur again. The count picks the row of the
-rubric, and it never stands in for the proof. Default to "Archive with a condition".
-Propose a task only for a named difference, such as a second occurrence, or a person
-locked out with no workaround. Where one customer may still be harmed, propose that the
-owner of the code checks that customer, beside the archive. Measured 2026-12-07: two
+own.** So a single occurrence meets Low only with a named difference, as below, although
+the Low row admits rare harm. Count occurrences, and not events, because one job and its
+retries are one occurrence. Report the impact. Report how often the code path runs and
+how often it fails, as the evidence that the defect can occur again. The count picks the
+row of the rubric, and it never stands in for the proof. Default to "Archive with a
+condition". Propose a task only for a named difference, such as a second occurrence, a
+person locked out with no workaround, or a security exposure that a real attacker can
+use. Where one customer may still be harmed, propose that the owner of the code checks
+that customer, beside the archive. Measured 2026-12-07: two
 single events each had a proven real person. One code path ran 3 times in 30 days, and
 the other failed once in 1,797 runs. The maintainer archived both, and sent a check on
 the second customer to the owner of the code.
