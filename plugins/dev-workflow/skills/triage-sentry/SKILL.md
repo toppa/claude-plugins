@@ -131,8 +131,9 @@ that skill files a task at No priority otherwise. Where an application note carr
 section names.
 
 File each task as a Bug with the `write-issue` skill. That skill owns the title, the
-description and the bug template. Add the product label of the project to the labels.
-Name any second application that the fix touches.
+description and the bug template. Give it the production counts of events and of users
+from rule 8 of the playbook, and not the counts that the issue shows. Add the product
+label of the project to the labels. Name any second application that the fix touches.
 
 After `write-issue` creates the issue:
 

@@ -193,7 +193,10 @@ with `search_errors`, with `query: "issue:<short id>"`, `period: "90d"` and
 `fields: ["environment", "count()"]`. Pass the `period`, because the default window of
 `search_errors` is 14 days. Measured 2026-12-07: `search_issues` listed an
 issue at 527 events under a query that held `environment:production`, and the issue had
-447 events in production and 80 in staging.
+447 events in production and 80 in staging. The user count that the issue shows also adds
+every environment. Count the users per environment in the same way, with
+`fields: ["environment", "count_unique(user)"]`. Measured 2026-12-21: an issue showed 12
+users, and the call returned 9 in production and 3 in staging.
 
 **Read a user count against the age of the issue, and against its culprit.** A count on a
 minutes-old issue means nothing yet. A zero on a background job is accurate rather than
